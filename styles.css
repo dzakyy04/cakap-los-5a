@@ -768,7 +768,7 @@ input:focus, select:focus, textarea:focus {
   .print-table th, .print-table td {
     border: 1px solid #334155;
     padding: 2px 4px;
-    vertical-align: top;
+    vertical-align: middle;
     word-wrap: break-word;
     overflow-wrap: break-word;
     color: #000000;

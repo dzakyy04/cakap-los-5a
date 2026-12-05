@@ -745,7 +745,7 @@ function renderHandover() {
             ${bedNum === 1 ? `<td class="kamar-cell" rowspan="4">${kamar}</td>` : ""}
             <td class="c">${bedNum}</td>
             <td>${active ? `<strong>${escHtml(p.nama)}</strong>` : ""}</td>
-            <td style="font-family:var(--font-mono);font-size:7.5pt">${active ? escHtml(`${p.noRm || ""}${p.noReg ? ` / ${p.noReg}` : ""}`) : ""}</td>
+            <td style="font-family:var(--font-mono);font-size:0.95em">${active ? escHtml(`${p.noRm || ""}${p.noReg ? ` / ${p.noReg}` : ""}`) : ""}</td>
             <td class="c">${active ? escHtml(mrsLabel) : ""}</td>
             <td class="c">${active ? escHtml(String(p.hariRawat)) : ""}</td>
             <td>${active ? escHtml(dpjpCombined) : ""}</td>
@@ -759,14 +759,14 @@ function renderHandover() {
       <h1 class="print-title">HANDOVER PASIEN RANAP 1B 05 A — ${dateLabel}</h1>
       <table class="print-table">
         <colgroup>
+          <col style="width:3%">
+          <col style="width:2.5%">
+          <col style="width:13%">
+          <col style="width:12%">
           <col style="width:4%">
           <col style="width:3.5%">
-          <col style="width:14%">
-          <col style="width:11%">
-          <col style="width:5.5%">
-          <col style="width:4%">
           <col style="width:16%">
-          <col style="width:22%">
+          <col style="width:26%">
           <col style="width:20%">
         </colgroup>
         <thead>
@@ -1312,42 +1312,41 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btnCloseGuideModal")?.addEventListener("click", () => document.getElementById("guideModal").close());
   document.getElementById("btnOkGuideModal")?.addEventListener("click", () => document.getElementById("guideModal").close());
 
-  function triggerHandoverPrint(orientation) {
-    const styleEl = document.getElementById("printPageStyle");
-    if (styleEl) {
-      const zoomVal = orientation === "landscape" ? "0.78" : "0.9";
-      styleEl.textContent = `@media print { @page { size: A4 ${orientation}; margin: 6mm; } .print-only-sheet { zoom: ${zoomVal}; } }`;
-    }
-    const menu = document.getElementById("printMenu");
-    const btn = document.getElementById("btnPrintDropdown");
-    if (menu) menu.hidden = true;
-    if (btn) btn.setAttribute("aria-expanded", "false");
+  function triggerHandoverPrint() {
     renderHandover();
+
+    const printEl = document.getElementById("printHandoverSheet");
+    const styleEl = document.getElementById("printPageStyle");
+    let chosenFont = 8.5;
+    let chosenPad = "3px 4px";
+    let chosenLine = "1.2";
+
+    if (printEl && styleEl) {
+      const printableW = 748;   // A4 Portrait (210-12)mm
+      const printableH = 1045;  // full 1-page A4 Portrait height
+      printEl.style.cssText = `display:block;position:fixed;left:-99999px;top:0;width:${printableW}px;background:#fff;`;
+      const tbl = printEl.querySelector(".print-table");
+      if (tbl) {
+        for (let fs = 10.0; fs >= 4.5; fs -= 0.2) {
+          chosenFont = Number(fs.toFixed(2));
+          chosenPad = fs >= 7.0 ? "4px 4px" : fs >= 5.8 ? "3px 3.5px" : "2px 3px";
+          chosenLine = fs >= 6.2 ? "1.25" : "1.18";
+          tbl.style.fontSize = `${chosenFont}pt`;
+          tbl.style.lineHeight = chosenLine;
+          tbl.querySelectorAll("th, td").forEach((c) => { c.style.padding = chosenPad; });
+          if (printEl.scrollHeight <= printableH) break;
+        }
+      }
+      printEl.style.cssText = "";
+    }
+
+    if (styleEl) {
+      styleEl.textContent = `@media print { @page { size: A4 portrait; margin: 6mm; } .print-only-sheet { zoom: 1; } .print-table { font-size: ${chosenFont}pt !important; line-height: ${chosenLine} !important; } .print-table th, .print-table td { padding: ${chosenPad} !important; } }`;
+    }
     window.print();
   }
 
-  document.getElementById("btnPrintDropdown")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const menu = document.getElementById("printMenu");
-    const btn = document.getElementById("btnPrintDropdown");
-    if (!menu || !btn) return;
-    const isHidden = menu.hidden;
-    menu.hidden = !isHidden;
-    btn.setAttribute("aria-expanded", String(isHidden));
-  });
-
-  document.addEventListener("click", (e) => {
-    const dd = document.getElementById("printDropdown");
-    const menu = document.getElementById("printMenu");
-    const btn = document.getElementById("btnPrintDropdown");
-    if (dd && menu && !menu.hidden && !dd.contains(e.target)) {
-      menu.hidden = true;
-      btn?.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  document.getElementById("btnPrintPortrait")?.addEventListener("click", () => triggerHandoverPrint("portrait"));
-  document.getElementById("btnPrintLandscape")?.addEventListener("click", () => triggerHandoverPrint("landscape"));
+  document.getElementById("btnPrintHandover")?.addEventListener("click", triggerHandoverPrint);
   document.getElementById("btnCopyHandover")?.addEventListener("click", async () => {
     const operanMap = JSON.parse(localStorage.getItem("cakap_los_operan") || "{}");
     const lines = [document.getElementById("handoverTitle").textContent, ""];
