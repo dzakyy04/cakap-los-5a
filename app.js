@@ -13,6 +13,11 @@ const state = {
   ttvShift: "pagi",
   refDate: null,
   syncing: false,
+  pages: {
+    display: { page: 1, size: 10 },
+    dpjp: { page: 1, size: 10 },
+    ttv: { page: 1, size: 10 },
+  },
 };
 
 // ===== Utilities =====
@@ -271,6 +276,55 @@ function populateFilterDropdowns() {
     .join("");
 }
 
+function renderPagination(containerId, totalItems, pageObj, onRefresh) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!totalItems) {
+    el.innerHTML = "";
+    return;
+  }
+  const size = pageObj.size === "ALL" ? totalItems : Number(pageObj.size) || 10;
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  if (pageObj.page > totalPages) pageObj.page = totalPages;
+  if (pageObj.page < 1) pageObj.page = 1;
+
+  const start = (pageObj.page - 1) * size + 1;
+  const end = Math.min(totalItems, pageObj.page * size);
+
+  const pageBtns = [];
+  for (let i = 1; i <= totalPages; i++) {
+    pageBtns.push(`<button type="button" class="page-btn ${i === pageObj.page ? "is-active" : ""}" data-p="${i}">${i}</button>`);
+  }
+
+  el.innerHTML = `
+    <div>Menampilkan <strong>${start}–${end}</strong> dari <strong>${totalItems}</strong> data</div>
+    <div class="pagination-controls">
+      <label>Per hal:
+        <select data-psize="1">
+          <option value="10" ${pageObj.size === 10 ? "selected" : ""}>10</option>
+          <option value="20" ${pageObj.size === 20 ? "selected" : ""}>20</option>
+          <option value="ALL" ${pageObj.size === "ALL" ? "selected" : ""}>Semua</option>
+        </select>
+      </label>
+      <button type="button" class="page-btn" data-p="${pageObj.page - 1}" ${pageObj.page <= 1 ? "disabled" : ""}>&lsaquo;</button>
+      ${pageBtns.join("")}
+      <button type="button" class="page-btn" data-p="${pageObj.page + 1}" ${pageObj.page >= totalPages ? "disabled" : ""}>&rsaquo;</button>
+    </div>
+  `;
+
+  el.querySelectorAll("[data-p]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pageObj.page = Number(btn.dataset.p);
+      onRefresh();
+    });
+  });
+  el.querySelector("[data-psize]")?.addEventListener("change", (e) => {
+    pageObj.size = e.target.value === "ALL" ? "ALL" : Number(e.target.value);
+    pageObj.page = 1;
+    onRefresh();
+  });
+}
+
 function renderDisplayTable() {
   const tbody = document.getElementById("patientTableBody");
   const q = state.search.toLowerCase().trim();
@@ -292,10 +346,17 @@ function renderDisplayTable() {
 
   if (!filtered.length) {
     tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--p-muted)">Tidak ada data pasien yang cocok dengan filter.</td></tr>`;
+    renderPagination("displayPagination", 0, state.pages.display, renderDisplayTable);
     return;
   }
 
-  tbody.innerHTML = filtered.map((p) => {
+  const pObj = state.pages.display;
+  const size = pObj.size === "ALL" ? filtered.length : Number(pObj.size) || 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / size));
+  if (pObj.page > totalPages) pObj.page = totalPages;
+  const pageItems = filtered.slice((pObj.page - 1) * size, pObj.page * size);
+
+  tbody.innerHTML = pageItems.map((p) => {
     const active = isBedActive(p);
     if (!active) {
       return `
@@ -347,20 +408,102 @@ function renderDisplayTable() {
       </tr>
     `;
   }).join("");
+  renderPagination("displayPagination", filtered.length, state.pages.display, renderDisplayTable);
 }
 
 function renderDpjpRekap() {
+  const activePatients = state.data.patients.filter(isBedActive);
+  const rows = [];
+  const docSet = new Set();
   const map = new Map();
-  state.data.patients.filter(isBedActive).forEach((p) => {
-    const docs = [p.dpjp1, p.dpjp2, p.dpjp3].map((d) => d.trim()).filter(Boolean);
-    docs.forEach((doc, idx) => {
-      if (!map.has(doc)) map.set(doc, { name: doc, items: [] });
-      map.get(doc).items.push({ bed: p.bed, nama: p.nama, status: p.statusInfo, role: idx === 0 ? "Utama" : "Bersama" });
+  let utamaCount = 0;
+  let bersamaCount = 0;
+
+  activePatients.forEach((p) => {
+    const docs = [
+      { name: (p.dpjp1 || "").trim(), role: "DPJP Utama", isUtama: true },
+      { name: (p.dpjp2 || "").trim(), role: "DPJP Rawat Bersama 1", isUtama: false },
+      { name: (p.dpjp3 || "").trim(), role: "DPJP Rawat Bersama 2", isUtama: false },
+    ].filter((d) => d.name);
+
+    docs.forEach((d) => {
+      docSet.add(d.name);
+      if (d.isUtama) utamaCount++;
+      else bersamaCount++;
+
+      rows.push({
+        doctor: d.name,
+        role: d.role,
+        isUtama: d.isUtama,
+        bed: p.bed,
+        nama: p.nama,
+        rmReg: `${p.noRm || "-"}${p.noReg ? ` | ${p.noReg}` : ""}`,
+        diagnosis: p.diagnosis || "-",
+        hariRawat: p.hariRawat,
+        status: p.statusInfo,
+      });
+
+      if (!map.has(d.name)) map.set(d.name, { name: d.name, items: [] });
+      map.get(d.name).items.push({
+        bed: p.bed,
+        nama: p.nama,
+        status: p.statusInfo,
+        role: d.isUtama ? "Utama" : "Bersama",
+      });
     });
   });
 
+  // 4 KPIs matching Tab 3 Spreadsheet
+  document.getElementById("dpjpKpiDocs").textContent = `${docSet.size} Dokter`;
+  document.getElementById("dpjpKpiPatients").textContent = `${activePatients.length} Pasien`;
+  document.getElementById("dpjpKpiUtama").textContent = `${utamaCount} Kasus`;
+  document.getElementById("dpjpKpiBersama").textContent = `${bersamaCount} Kasus`;
+
+  // Populate DPJP filter dropdown
+  const sel = document.getElementById("rekapDpjpFilter");
+  const prev = sel.value;
+  sel.innerHTML = `<option value="ALL">Semua DPJP (${docSet.size} Dokter)</option>` +
+    Array.from(docSet).sort().map((d) => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join("");
+  if (Array.from(docSet).includes(prev)) sel.value = prev;
+
+  const filterDoc = sel.value;
+  const filterRole = document.getElementById("rekapRoleFilter").value;
+
+  const filteredRows = rows.filter((r) => {
+    if (filterDoc !== "ALL" && r.doctor !== filterDoc) return false;
+    if (filterRole === "UTAMA" && !r.isUtama) return false;
+    if (filterRole === "BERSAMA" && r.isUtama) return false;
+    return true;
+  });
+
+  document.getElementById("rekapDpjpCount").textContent = `${filteredRows.length} penanganan`;
+
+  const pObj = state.pages.dpjp;
+  const size = pObj.size === "ALL" ? Math.max(1, filteredRows.length) : Number(pObj.size) || 10;
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / size));
+  if (pObj.page > totalPages) pObj.page = totalPages;
+  const pageRows = filteredRows.slice((pObj.page - 1) * size, pObj.page * size);
+
+  const tbody = document.getElementById("rekapDpjpTableBody");
+  tbody.innerHTML = pageRows.map((r, idx) => `
+    <tr>
+      <td class="num">${(pObj.page - 1) * size + idx + 1}</td>
+      <td><strong>${escHtml(r.doctor)}</strong></td>
+      <td><span class="badge">${escHtml(r.role)}</span></td>
+      <td class="num"><span class="bed-chip">${escHtml(r.bed)}</span></td>
+      <td>${escHtml(r.nama)}</td>
+      <td style="font-family:var(--font-mono);font-size:11.5px">${escHtml(r.rmReg)}</td>
+      <td class="diag-text">${escHtml(r.diagnosis)}</td>
+      <td class="num"><span class="status-pill ${r.status.cls}">${r.hariRawat} hr</span></td>
+    </tr>
+  `).join("") || `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--p-muted)">Tidak ada data penanganan DPJP yang cocok.</td></tr>`;
+  renderPagination("rekapDpjpPagination", filteredRows.length, state.pages.dpjp, renderDpjpRekap);
+
+  // Summary cards below
   const grid = document.getElementById("dpjpGrid");
-  const sorted = Array.from(map.values()).sort((a, b) => b.items.length - a.items.length);
+  const sorted = Array.from(map.values())
+    .filter((doc) => filterDoc === "ALL" || doc.name === filterDoc)
+    .sort((a, b) => b.items.length - a.items.length);
   grid.innerHTML = sorted.map((doc) => {
     const merah = doc.items.filter((i) => i.status.code === "MERAH").length;
     const kuning = doc.items.filter((i) => i.status.code === "KUNING").length;
@@ -383,22 +526,75 @@ function renderDpjpRekap() {
 }
 
 function renderBedGrid() {
+  const allBeds = state.data.patients;
+  const active = allBeds.filter(isBedActive);
+  const totalBed = allBeds.length || 32;
+  const terisi = active.length;
+  const kosong = Math.max(0, totalBed - terisi);
+  const borPct = totalBed ? Math.round((terisi / totalBed) * 100) : 0;
+
+  const sl1 = active.filter((p) => (p.kategoriSl || "").includes("SL 1")).length;
+  const sl2 = active.filter((p) => (p.kategoriSl || "").includes("SL 2")).length;
+  const sl3 = active.filter((p) => (p.kategoriSl || "").includes("SL 3")).length;
+  const pct = (n) => (terisi ? Math.round((n / terisi) * 100) : 0);
+
+  document.getElementById("kamarTotalBed").textContent = `${totalBed} Bed`;
+  document.getElementById("kamarTerisiBor").textContent = `${terisi} (${borPct}%)`;
+  document.getElementById("kamarKosong").textContent = `${kosong} Bed`;
+  document.getElementById("kamarSl1").textContent = `${sl1} (${pct(sl1)}%)`;
+  document.getElementById("kamarSl2").textContent = `${sl2} (${pct(sl2)}%)`;
+  document.getElementById("kamarSl3").textContent = `${sl3} (${pct(sl3)}%)`;
+
+  // Per-Kamar summary (Kamar 1..8)
+  const sumBody = document.getElementById("rekapKamarSummaryBody");
+  if (sumBody) {
+    const sumRows = [];
+    for (let k = 1; k <= 8; k++) {
+      let kTotal = 0, kTerisi = 0, kHijau = 0, kKuning = 0, kMerah = 0;
+      for (let b = 1; b <= 4; b++) {
+        kTotal++;
+        const p = allBeds.find((x) => {
+          const xb = (x.bed || "").trim();
+          return xb === `${k}.${b}` || xb === `${k},${b}` || xb === `${k}${b}`;
+        });
+        if (p && isBedActive(p)) {
+          kTerisi++;
+          if (p.statusInfo.code === "HIJAU") kHijau++;
+          else if (p.statusInfo.code === "KUNING") kKuning++;
+          else if (p.statusInfo.code === "MERAH") kMerah++;
+        }
+      }
+      sumRows.push(`
+        <tr>
+          <td class="num"><strong>Kamar ${k}</strong></td>
+          <td class="num">${kTotal}</td>
+          <td class="num"><strong>${kTerisi}</strong></td>
+          <td class="num">${kTotal - kTerisi}</td>
+          <td class="num"><span class="status-pill status-green">${kHijau}</span></td>
+          <td class="num"><span class="status-pill status-amber">${kKuning}</span></td>
+          <td class="num"><span class="status-pill status-red">${kMerah}</span></td>
+        </tr>
+      `);
+    }
+    sumBody.innerHTML = sumRows.join("");
+  }
+
   const grid = document.getElementById("bedGrid");
-  grid.innerHTML = state.data.patients.map((p) => {
-    const active = isBedActive(p);
-    const tileCls = !active ? "tile-empty" :
+  grid.innerHTML = allBeds.map((p) => {
+    const isAct = isBedActive(p);
+    const tileCls = !isAct ? "tile-empty" :
       p.statusInfo.code === "MERAH" ? "tile-red" :
       p.statusInfo.code === "KUNING" ? "tile-amber" : "tile-green";
     return `
       <button type="button" class="bed-tile ${tileCls}" onclick="openPatientModal(${p.slotIndex})">
         <div class="bed-tile-top">
           <span class="bed-chip">Bed ${escHtml(p.bed)}</span>
-          <span class="status-pill ${active ? p.statusInfo.cls : "status-empty"}">
-            ${active ? `${p.hariRawat}/${p.targetSl} hr` : "Kosong"}
+          <span class="status-pill ${isAct ? p.statusInfo.cls : "status-empty"}">
+            ${isAct ? `${p.hariRawat}/${p.targetSl} hr` : "Kosong"}
           </span>
         </div>
-        <div class="patient-name">${active ? escHtml(p.nama) : "Siap Pakai"}</div>
-        <div class="muted small-note">${active ? escHtml(p.dpjp1 || "-") : "Klik untuk isi pasien baru"}</div>
+        <div class="patient-name">${isAct ? escHtml(p.nama) : "Siap Pakai"}</div>
+        <div class="muted small-note">${isAct ? escHtml(p.dpjp1 || "-") : "Klik untuk isi pasien baru"}</div>
       </button>
     `;
   }).join("");
@@ -408,7 +604,15 @@ function renderTtvTable() {
   const tbody = document.getElementById("ttvTableBody");
   const rows = state.data.ttv || [];
   const shift = state.ttvShift;
-  tbody.innerHTML = rows.map((row, idx) => {
+  const pObj = state.pages.ttv;
+  const size = pObj.size === "ALL" ? Math.max(1, rows.length) : Number(pObj.size) || 10;
+  const totalPages = Math.max(1, Math.ceil(rows.length / size));
+  if (pObj.page > totalPages) pObj.page = totalPages;
+  const startIdx = (pObj.page - 1) * size;
+  const pageRows = rows.slice(startIdx, startIdx + size);
+
+  tbody.innerHTML = pageRows.map((row, localIdx) => {
+    const idx = startIdx + localIdx;
     const d = row[shift] || {};
     return `
       <tr>
@@ -424,6 +628,7 @@ function renderTtvTable() {
       </tr>
     `;
   }).join("");
+  renderPagination("ttvPagination", rows.length, state.pages.ttv, renderTtvTable);
 }
 
 function renderHandover() {
@@ -708,11 +913,46 @@ window.openPatientModal = function (slotIndex) {
   modal.showModal();
 };
 
+function normalizePersonName(s) {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function stripTitles(s) {
+  return normalizePersonName(s)
+    .split(",")[0]
+    .replace(/^(dr\.|prof\.|ns\.|ners\.?)\s+/i, "")
+    .trim();
+}
+
 function findPhone(list, name) {
-  if (!name) return "";
-  const target = name.trim().toLowerCase();
-  const found = (list || []).find((x) => x.name.trim().toLowerCase() === target);
-  return found ? found.wa : "";
+  if (!name || !list || !list.length) return "";
+  const target = normalizePersonName(name);
+  const targetBase = stripTitles(name);
+
+  // 1. Exact normalized match
+  let found = list.find((x) => normalizePersonName(x.name) === target);
+  if (found && found.wa) return found.wa;
+
+  // 2. Prefix / substring match (handles extra suffix like "oooo" or missing ", S.Kep., Ners")
+  found = list.find((x) => {
+    const m = normalizePersonName(x.name);
+    return (m.startsWith(target) || target.startsWith(m)) && x.wa;
+  });
+  if (found) return found.wa;
+
+  // 3. Base name match without titles (handles "Ayu Sevtianingrum" vs "Ayu Sevtianingrum, S.Kep., Ners")
+  if (targetBase.length >= 4) {
+    found = list.find((x) => {
+      const mBase = stripTitles(x.name);
+      return (mBase === targetBase || mBase.includes(targetBase) || targetBase.includes(mBase)) && x.wa;
+    });
+    if (found) return found.wa;
+  }
+
+  return "";
 }
 
 function buildWaMessage(template, vars) {
@@ -840,6 +1080,9 @@ document.addEventListener("DOMContentLoaded", () => {
     state.dpjpFilter = e.target.value;
     renderDisplayTable();
   });
+
+  document.getElementById("rekapDpjpFilter")?.addEventListener("change", renderDpjpRekap);
+  document.getElementById("rekapRoleFilter")?.addEventListener("change", renderDpjpRekap);
 
   // TTV Shift Switch
   document.querySelectorAll("[data-shift]").forEach((btn) => {

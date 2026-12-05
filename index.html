@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
@@ -123,28 +123,106 @@
             <tbody id="patientTableBody"></tbody>
           </table>
         </div>
+        <div class="pagination-bar" id="displayPagination"></div>
       </div>
     </section>
 
-    <!-- TAB 2: REKAP DPJP -->
+    <!-- TAB 3: REKAP PASIEN PER DPJP -->
     <section class="tab-panel" id="panel-dpjp">
       <div class="section-head">
         <div>
-          <h2>Rekapitulasi Pasien per DPJP</h2>
-          <p class="muted">Dihitung otomatis dari data Nurse Station Display (DPJP Utama &amp; Rawat Bersama).</p>
+          <h2>3. Rekapitulasi Pasien per DPJP</h2>
+          <p class="muted">Dihitung otomatis dari Nurse Station Display (DPJP Utama &amp; Rawat Bersama).</p>
         </div>
       </div>
+
+      <div class="mini-kpi-grid" id="dpjpKpiGrid">
+        <div class="mini-kpi"><span class="kpi-label">Total DPJP Aktif</span><strong id="dpjpKpiDocs">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">Total Pasien Aktif</span><strong id="dpjpKpiPatients">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">Kasus DPJP Utama</span><strong id="dpjpKpiUtama">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">Rawat Bersama (Konsul)</span><strong id="dpjpKpiBersama">0</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="rekapDpjpFilter" aria-label="Pilih DPJP saat visite">
+            <option value="ALL">Semua DPJP</option>
+          </select>
+          <select id="rekapRoleFilter" aria-label="Filter peran DPJP">
+            <option value="ALL">Semua Peran (Utama &amp; Bersama)</option>
+            <option value="UTAMA">DPJP Utama Saja</option>
+            <option value="BERSAMA">Rawat Bersama (Konsul) Saja</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <span class="badge" id="rekapDpjpCount">0 penanganan</span>
+        </div>
+      </div>
+
+      <div class="table-card" style="margin-bottom:20px">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">No</th>
+                <th>Dokter DPJP</th>
+                <th>Peran DPJP</th>
+                <th class="num">Bed</th>
+                <th>Nama Pasien</th>
+                <th>No. RM &amp; Reg</th>
+                <th>Diagnosis Utama / Kode INA-CBG</th>
+                <th class="num">Hari Rawat</th>
+              </tr>
+            </thead>
+            <tbody id="rekapDpjpTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar" id="rekapDpjpPagination"></div>
+      </div>
+
       <div class="dpjp-grid" id="dpjpGrid"></div>
     </section>
 
-    <!-- TAB 3: PETA KAMAR -->
+    <!-- TAB 4: REKAP PASIEN PER KAMAR -->
     <section class="tab-panel" id="panel-kamar">
       <div class="section-head">
         <div>
-          <h2>Peta Okupansi Kamar &amp; Bed (1.1 – 8.4)</h2>
-          <p class="muted">Klik salah satu bed untuk melihat detail, mengirim WhatsApp, atau mengedit data pasien.</p>
+          <h2>4. Rekapitulasi Pasien per Kamar &amp; Bed (BOR &amp; Kategori SL)</h2>
+          <p class="muted">Ringkasan okupansi bed, persentase BOR, distribusi SL 1/2/3, dan peta interaktif per bed.</p>
         </div>
       </div>
+
+      <div class="mini-kpi-grid mini-kpi-6" id="kamarKpiGrid">
+        <div class="mini-kpi"><span class="kpi-label">Total Bed</span><strong id="kamarTotalBed">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">Bed Terisi (BOR)</span><strong id="kamarTerisiBor">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">Bed Kosong</span><strong id="kamarKosong">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">SL 1 (3–5 Hr)</span><strong id="kamarSl1">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">SL 2 (7 Hr)</span><strong id="kamarSl2">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">SL 3 (10 Hr)</span><strong id="kamarSl3">0</strong></div>
+      </div>
+
+      <div class="table-card" style="margin-bottom:20px">
+        <div class="card-header-bar">
+          <h3>Ringkasan Hunian &amp; Status LOS per Kamar (Kamar 1–8)</h3>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">Kamar</th>
+                <th class="num">Total Bed</th>
+                <th class="num">Terisi</th>
+                <th class="num">Kosong</th>
+                <th class="num">Hijau (Aman)</th>
+                <th class="num">Kuning (Batas SL)</th>
+                <th class="num">Merah (Overstay)</th>
+              </tr>
+            </thead>
+            <tbody id="rekapKamarSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="bed-grid" id="bedGrid"></div>
     </section>
 
@@ -182,6 +260,7 @@
             <tbody id="ttvTableBody"></tbody>
           </table>
         </div>
+        <div class="pagination-bar" id="ttvPagination"></div>
       </div>
     </section>
 
@@ -524,6 +603,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>
