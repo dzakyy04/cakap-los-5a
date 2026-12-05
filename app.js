@@ -1044,16 +1044,25 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Tabs
+  // Tabs (simpan tab aktif agar tidak reset ke Tab 1 saat refresh)
+  const activateTab = (tabName) => {
+    const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+    const targetPanel = document.getElementById(`panel-${tabName}`);
+    if (!targetBtn || !targetPanel) return;
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("is-active"));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("is-active"));
+    targetBtn.classList.add("is-active");
+    targetPanel.classList.add("is-active");
+    state.activeTab = tabName;
+    localStorage.setItem("cakap_los_active_tab", tabName);
+  };
+
   document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("is-active"));
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      document.getElementById(`panel-${btn.dataset.tab}`).classList.add("is-active");
-      state.activeTab = btn.dataset.tab;
-    });
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab));
   });
+
+  const savedTab = localStorage.getItem("cakap_los_active_tab");
+  if (savedTab) activateTab(savedTab);
 
   // KPI Filter
   document.querySelectorAll("[data-kpi-filter]").forEach((card) => {
