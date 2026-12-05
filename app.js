@@ -1,0 +1,1099 @@
+const STORAGE_KEY_GAS = "cakap_los_gas_url";
+const STORAGE_KEY_CACHE = "cakap_los_cached_data";
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwhAfWv9pAHAVZF9WdXZcEKbU9KzFDfkflKgokciXjlktmnQaytiOOjgLeCN5sZEueA/exec";
+
+const state = {
+  data: null,
+  gasUrl: localStorage.getItem(STORAGE_KEY_GAS) || DEFAULT_GAS_URL,
+  activeTab: "display",
+  kpiFilter: "ALL",
+  search: "",
+  statusFilter: "ALL",
+  dpjpFilter: "ALL",
+  ttvShift: "pagi",
+  refDate: null,
+  syncing: false,
+};
+
+// ===== Utilities =====
+function getWibNow() {
+  return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+}
+
+function formatWibClock() {
+  const now = new Date();
+  const fmt = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(now);
+  return `${fmt} WIB`;
+}
+
+function getGreetingWib() {
+  const h = getWibNow().getHours();
+  if (h >= 4 && h < 11) return "Selamat pagi";
+  if (h >= 11 && h < 15) return "Selamat siang";
+  if (h >= 15 && h < 18) return "Selamat sore";
+  return "Selamat malam";
+}
+
+function parseDateFlexible(str) {
+  if (!str) return null;
+  const clean = str.trim();
+  // dd-mm-yyyy
+  let m = clean.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  // yyyy-mm-dd
+  m = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return null;
+}
+
+function toInputDate(str) {
+  const d = parseDateFlexible(str);
+  if (!d) return "";
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function toDisplayDate(inputDate) {
+  const d = parseDateFlexible(inputDate);
+  if (!d) return inputDate || "";
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  return `${dd}-${mm}-${yyyy}`;
+}
+
+function getRefDateObj() {
+  if (state.refDate) {
+    const parsed = parseDateFlexible(state.refDate);
+    if (parsed) return parsed;
+  }
+  const now = getWibNow();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function calcHariRawat(tglStr) {
+  const start = parseDateFlexible(tglStr);
+  if (!start) return 0;
+  const today = getRefDateObj();
+  const diff = Math.floor((today - start) / 86400000) + 1;
+  return Math.max(1, diff);
+}
+
+function computeStatusLos(hari, target) {
+  if (!hari || !target) return { code: "KOSONG", label: "Bed Kosong", cls: "status-empty" };
+  if (hari > target) {
+    return { code: "MERAH", label: `MERAH (Overstay +${hari - target} hr)`, cls: "status-red" };
+  }
+  if (hari >= target - 1) {
+    return { code: "KUNING", label: "KUNING (Batas SL)", cls: "status-amber" };
+  }
+  return { code: "HIJAU", label: `HIJAU (Aman, sisa ${target - hari} hr)`, cls: "status-green" };
+}
+
+function isBedActive(p) {
+  return Boolean(p.nama && !p.nama.includes("[Bed Kosong]"));
+}
+
+function escHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("is-show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("is-show"), 3200);
+}
+
+// ===== Data Loading & Sync =====
+async function loadInitialData() {
+  const cached = localStorage.getItem(STORAGE_KEY_CACHE);
+  if (cached) {
+    try {
+      state.data = JSON.parse(cached);
+    } catch (_) {}
+  }
+  if (!state.data) {
+    const res = await fetch("data/initial-data.json");
+    state.data = await res.json();
+  }
+  normalizePatients();
+  renderAll();
+
+  if (state.gasUrl) {
+    await syncFromSheet(true);
+  }
+}
+
+function normalizePatients() {
+  if (!state.data || !state.data.patients) return;
+  state.data.patients = state.data.patients.map((p) => {
+    if (!isBedActive(p)) {
+      return { ...p, hariRawat: 0, statusInfo: computeStatusLos(0, 0) };
+    }
+    const hari = p.tglMasuk ? calcHariRawat(p.tglMasuk) : p.hariRawat;
+    const target = Number(p.targetSl) || 5;
+    return {
+      ...p,
+      hariRawat: hari,
+      targetSl: target,
+      statusInfo: computeStatusLos(hari, target),
+    };
+  });
+}
+
+function updateSyncBadge(isLive, label) {
+  const dot = document.getElementById("syncDot");
+  const txt = document.getElementById("syncLabel");
+  dot.classList.toggle("is-live", isLive);
+  txt.textContent = label;
+}
+
+async function syncFromSheet(quiet = false) {
+  if (!state.gasUrl) {
+    updateSyncBadge(false, "Mode Preview Lokal");
+    if (!quiet) showToast("Masukkan URL Google Apps Script di tab Master & Sync.");
+    return;
+  }
+  try {
+    state.syncing = true;
+    updateSyncBadge(true, "Menyinkronkan...");
+    const res = await fetch(state.gasUrl);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Gagal membaca spreadsheet");
+    state.data = {
+      ...state.data,
+      templates: json.templates || state.data.templates,
+      patients: json.patients || state.data.patients,
+      master: json.master || state.data.master,
+      ttv: json.ttv || state.data.ttv,
+    };
+    normalizePatients();
+    localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(state.data));
+    renderAll();
+    const jam = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" }).format(new Date());
+    updateSyncBadge(true, `Tersinkron · ${jam} WIB`);
+    if (!quiet) showToast("Data berhasil disinkronkan dari Google Sheets.");
+  } catch (err) {
+    updateSyncBadge(false, "Gagal Sinkron");
+    if (!quiet) showToast(`Gagal sinkron: ${err.message}`);
+  } finally {
+    state.syncing = false;
+  }
+}
+
+async function postToSheet(payload) {
+  if (!state.gasUrl) {
+    localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(state.data));
+    showToast("Tersimpan di browser (Mode Preview). Hubungkan Apps Script untuk sync ke Sheets.");
+    return true;
+  }
+  try {
+    updateSyncBadge(true, "Menyimpan ke Sheets...");
+    const res = await fetch(state.gasUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Gagal menyimpan");
+    localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(state.data));
+    updateSyncBadge(true, "Tersimpan ke Sheets");
+    showToast(json.message || "Tersimpan ke Google Sheets.");
+    return true;
+  } catch (err) {
+    updateSyncBadge(false, "Sync Error");
+    showToast(`Gagal kirim ke Sheets: ${err.message}`);
+    return false;
+  }
+}
+
+// ===== Rendering =====
+function renderAll() {
+  renderKpis();
+  populateFilterDropdowns();
+  renderDisplayTable();
+  renderDpjpRekap();
+  renderBedGrid();
+  renderTtvTable();
+  renderHandover();
+  renderMaster();
+}
+
+function renderKpis() {
+  const active = state.data.patients.filter(isBedActive);
+  const hijau = active.filter((p) => p.statusInfo.code === "HIJAU").length;
+  const kuning = active.filter((p) => p.statusInfo.code === "KUNING").length;
+  const merah = active.filter((p) => p.statusInfo.code === "MERAH").length;
+
+  document.getElementById("kpiTotal").textContent = active.length;
+  document.getElementById("kpiHijau").textContent = hijau;
+  document.getElementById("kpiKuning").textContent = kuning;
+  document.getElementById("kpiMerah").textContent = merah;
+  document.getElementById("kpiBedCapacity").textContent = `dari ${state.data.patients.length} bed terdaftar`;
+}
+
+function populateFilterDropdowns() {
+  const dpjpSel = document.getElementById("filterDpjp");
+  const current = dpjpSel.value;
+  const set = new Set();
+  state.data.patients.forEach((p) => {
+    if (p.dpjp1) set.add(p.dpjp1.trim());
+  });
+  dpjpSel.innerHTML = `<option value="ALL">Semua DPJP (${set.size})</option>` +
+    Array.from(set).sort().map((d) => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join("");
+  if (Array.from(set).includes(current)) dpjpSel.value = current;
+
+  // Datalists for Modal
+  document.getElementById("diagList").innerHTML = (state.data.master.diagnoses || [])
+    .map((d) => `<option value="${escHtml(d.name)}">SL ${d.sl} hr · ${escHtml(d.ksm)}</option>`)
+    .join("");
+  document.getElementById("dpjpList").innerHTML = (state.data.master.dpjps || [])
+    .map((d) => `<option value="${escHtml(d.name)}"></option>`)
+    .join("");
+  document.getElementById("nurseList").innerHTML = (state.data.master.nurses || [])
+    .map((n) => `<option value="${escHtml(n.name)}"></option>`)
+    .join("");
+}
+
+function renderDisplayTable() {
+  const tbody = document.getElementById("patientTableBody");
+  const q = state.search.toLowerCase().trim();
+  const statusF = state.kpiFilter !== "ALL" ? state.kpiFilter : state.statusFilter;
+
+  const filtered = state.data.patients.filter((p) => {
+    const active = isBedActive(p);
+    if (statusF === "KOSONG" && active) return false;
+    if (statusF !== "ALL" && statusF !== "KOSONG") {
+      if (!active || p.statusInfo.code !== statusF) return false;
+    }
+    if (state.dpjpFilter !== "ALL" && p.dpjp1.trim() !== state.dpjpFilter) return false;
+    if (q) {
+      const hay = `${p.bed} ${p.nama} ${p.noRm} ${p.noReg} ${p.diagnosis} ${p.dpjp1} ${p.perawatPj}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--p-muted)">Tidak ada data pasien yang cocok dengan filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((p) => {
+    const active = isBedActive(p);
+    if (!active) {
+      return `
+        <tr>
+          <td><span class="bed-chip">${escHtml(p.bed)}</span></td>
+          <td colspan="7"><span class="status-pill status-empty">Bed Kosong · Siap Pakai</span></td>
+          <td></td>
+          <td><button type="button" class="btn btn-secondary btn-sm" onclick="openPatientModal(${p.slotIndex})">Isi Pasien</button></td>
+        </tr>
+      `;
+    }
+
+    return `
+      <tr>
+        <td><span class="bed-chip">${escHtml(p.bed)}</span></td>
+        <td>
+          <div class="patient-name">${escHtml(p.nama)}</div>
+          <div class="patient-ids">RM: ${escHtml(p.noRm || "-")} · Reg: ${escHtml(p.noReg || "-")}</div>
+        </td>
+        <td>
+          <div class="diag-text">${escHtml(p.diagnosis || "-")}</div>
+          ${p.kategoriSl ? `<span class="sl-tag">${escHtml(p.kategoriSl)}</span>` : ""}
+        </td>
+        <td>
+          <div class="dpjp-list">
+            <div>${escHtml(p.dpjp1 || "-")}</div>
+            ${p.dpjp2 ? `<div class="dpjp-sub">+ ${escHtml(p.dpjp2)}</div>` : ""}
+            ${p.dpjp3 ? `<div class="dpjp-sub">+ ${escHtml(p.dpjp3)}</div>` : ""}
+          </div>
+        </td>
+        <td>${escHtml(p.perawatPj || "-")}</td>
+        <td class="num">${escHtml(p.tglMasuk || "-")}</td>
+        <td class="num"><span class="days-badge">${p.hariRawat} / ${p.targetSl} hr</span></td>
+        <td><span class="status-pill ${p.statusInfo.cls}">${escHtml(p.statusInfo.label)}</span></td>
+        <td>
+          <select class="inline-select" aria-label="Status ingatkan ${escHtml(p.nama)}" onchange="quickUpdateReminder(${p.slotIndex}, this.value)">
+            ${["Belum Perlu", "Belum Diingatkan", "Sudah Diingatkan (Pagi)", "Sudah Diingatkan (WA)"]
+              .map((opt) => `<option value="${opt}" ${p.statusIngatkan === opt ? "selected" : ""}>${opt}</option>`)
+              .join("")}
+          </select>
+          ${p.rencana ? `<div class="rencana-note">${escHtml(p.rencana)}</div>` : ""}
+        </td>
+        <td>
+          <div class="actions-col">
+            <button type="button" class="btn btn-wa btn-sm" onclick="openWaModal(${p.slotIndex})">Kirim WA</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openPatientModal(${p.slotIndex})">Edit</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderDpjpRekap() {
+  const map = new Map();
+  state.data.patients.filter(isBedActive).forEach((p) => {
+    const docs = [p.dpjp1, p.dpjp2, p.dpjp3].map((d) => d.trim()).filter(Boolean);
+    docs.forEach((doc, idx) => {
+      if (!map.has(doc)) map.set(doc, { name: doc, items: [] });
+      map.get(doc).items.push({ bed: p.bed, nama: p.nama, status: p.statusInfo, role: idx === 0 ? "Utama" : "Bersama" });
+    });
+  });
+
+  const grid = document.getElementById("dpjpGrid");
+  const sorted = Array.from(map.values()).sort((a, b) => b.items.length - a.items.length);
+  grid.innerHTML = sorted.map((doc) => {
+    const merah = doc.items.filter((i) => i.status.code === "MERAH").length;
+    const kuning = doc.items.filter((i) => i.status.code === "KUNING").length;
+    const hijau = doc.items.filter((i) => i.status.code === "HIJAU").length;
+    return `
+      <article class="dpjp-card">
+        <div class="dpjp-card-name">${escHtml(doc.name)}</div>
+        <div class="dpjp-card-stats">
+          <span class="badge">${doc.items.length} Pasien</span>
+          ${merah ? `<span class="status-pill status-red">${merah} Merah</span>` : ""}
+          ${kuning ? `<span class="status-pill status-amber">${kuning} Kuning</span>` : ""}
+          ${hijau ? `<span class="status-pill status-green">${hijau} Hijau</span>` : ""}
+        </div>
+        <div class="dpjp-card-patients">
+          ${doc.items.map((i) => `<div>• <strong>${escHtml(i.bed)}</strong> ${escHtml(i.nama)} (${i.role})</div>`).join("")}
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderBedGrid() {
+  const grid = document.getElementById("bedGrid");
+  grid.innerHTML = state.data.patients.map((p) => {
+    const active = isBedActive(p);
+    const tileCls = !active ? "tile-empty" :
+      p.statusInfo.code === "MERAH" ? "tile-red" :
+      p.statusInfo.code === "KUNING" ? "tile-amber" : "tile-green";
+    return `
+      <button type="button" class="bed-tile ${tileCls}" onclick="openPatientModal(${p.slotIndex})">
+        <div class="bed-tile-top">
+          <span class="bed-chip">Bed ${escHtml(p.bed)}</span>
+          <span class="status-pill ${active ? p.statusInfo.cls : "status-empty"}">
+            ${active ? `${p.hariRawat}/${p.targetSl} hr` : "Kosong"}
+          </span>
+        </div>
+        <div class="patient-name">${active ? escHtml(p.nama) : "Siap Pakai"}</div>
+        <div class="muted small-note">${active ? escHtml(p.dpjp1 || "-") : "Klik untuk isi pasien baru"}</div>
+      </button>
+    `;
+  }).join("");
+}
+
+function renderTtvTable() {
+  const tbody = document.getElementById("ttvTableBody");
+  const rows = state.data.ttv || [];
+  const shift = state.ttvShift;
+  tbody.innerHTML = rows.map((row, idx) => {
+    const d = row[shift] || {};
+    return `
+      <tr>
+        <td><span class="bed-chip">${escHtml(row.bed)}</span></td>
+        <td><strong>${escHtml(row.nama || "-")}</strong></td>
+        <td><input class="ttv-input" data-ttv="${idx}" data-field="td" value="${escHtml(d.td || "")}" placeholder="120/80"></td>
+        <td><input class="ttv-input" data-ttv="${idx}" data-field="hr" value="${escHtml(d.hr || "")}" placeholder="80"></td>
+        <td><input class="ttv-input" data-ttv="${idx}" data-field="rr" value="${escHtml(d.rr || "")}" placeholder="20"></td>
+        <td><input class="ttv-input" data-ttv="${idx}" data-field="suhu" value="${escHtml(d.suhu || "")}" placeholder="36.5"></td>
+        <td><input class="ttv-input" data-ttv="${idx}" data-field="spo2" value="${escHtml(d.spo2 || "")}" placeholder="98"></td>
+        <td><input class="ttv-input" data-ttv="${idx}" data-field="bss" value="${escHtml(d.bss || "")}" placeholder="-"></td>
+        <td><button type="button" class="btn btn-secondary btn-sm" onclick="saveTtvRow(${idx})">Simpan</button></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderHandover() {
+  const container = document.getElementById("handoverRoomsContainer");
+  if (!container) return;
+
+  const refDate = getRefDateObj();
+  const dateLabel = new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(refDate).toUpperCase();
+  document.getElementById("handoverTitle").textContent = `HANDOVER PASIEN RANAP 1B 05 A — ${dateLabel}`;
+
+  const operanMap = JSON.parse(localStorage.getItem("cakap_los_operan") || "{}");
+  const cardsHtml = [];
+
+  for (let kamar = 1; kamar <= 8; kamar++) {
+    let activeCount = 0;
+    const rows = [];
+
+    for (let bedNum = 1; bedNum <= 4; bedNum++) {
+      const bedCodeDot = `${kamar}.${bedNum}`;
+      const bedCodeComma = `${kamar},${bedNum}`;
+      const p = state.data.patients.find((x) => {
+        const b = (x.bed || "").trim();
+        return b === bedCodeDot || b === bedCodeComma || b === `${kamar}${bedNum}`;
+      });
+      const active = p && isBedActive(p);
+      if (active) activeCount++;
+
+      const dpjpCombined = active ? [p.dpjp1, p.dpjp2, p.dpjp3].map((d) => d.trim()).filter(Boolean).join(" + ") : "";
+      const mrsLabel = active ? (p.kategoriSl ? p.kategoriSl.split("(")[0].trim() : "SL 1") : "-";
+      const operanVal = operanMap[bedCodeDot] !== undefined ? operanMap[bedCodeDot] : (active ? p.rencana || "" : "");
+
+      rows.push(`
+        <tr>
+          <td class="num"><span class="bed-chip">${bedCodeDot}</span></td>
+          <td>${active ? `<div class="patient-name">${escHtml(p.nama)}</div>` : `<span class="muted small-note">[Bed Kosong]</span>`}</td>
+          <td style="font-family:var(--font-mono);font-size:11.5px">${active ? escHtml(`${p.noRm || "-"}${p.noReg ? ` / ${p.noReg}` : ""}`) : "-"}</td>
+          <td class="num">${active ? `<span class="sl-tag">${escHtml(mrsLabel)}</span>` : "-"}</td>
+          <td class="num">${active ? `<span class="status-pill ${p.statusInfo.cls}">${p.hariRawat} hr</span>` : "-"}</td>
+          <td style="font-size:12px">${active ? escHtml(dpjpCombined || "-") : "-"}</td>
+          <td class="diag-text">${active ? escHtml(p.diagnosis || "-") : "-"}</td>
+          <td>
+            ${active
+              ? `<textarea class="operan-input" rows="3" placeholder="Tulis catatan operan shift..." oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="saveOperan('${bedCodeDot}', this.value)">${escHtml(operanVal)}</textarea>`
+              : `<span class="muted small-note">-</span>`}
+          </td>
+        </tr>
+      `);
+    }
+
+    cardsHtml.push(`
+      <article class="handover-room-card">
+        <div class="handover-room-head">
+          <span>Kamar ${kamar} (Bed ${kamar}.1 – ${kamar}.4)</span>
+          <span class="badge">${activeCount} / 4 Terisi</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">BED</th>
+                <th>NAMA PASIEN</th>
+                <th>MEDREC / REGISTER</th>
+                <th class="num">MRS</th>
+                <th class="num">KET (HR)</th>
+                <th>DPJP</th>
+                <th>DIAGNOSA</th>
+                <th>OPERAN</th>
+              </tr>
+            </thead>
+            <tbody>${rows.join("")}</tbody>
+          </table>
+        </div>
+      </article>
+    `);
+  }
+
+  container.innerHTML = cardsHtml.join("");
+
+  // Also build clean Word-style A4 Landscape print sheet
+  const printEl = document.getElementById("printHandoverSheet");
+  if (printEl) {
+    const pRows = [];
+    for (let kamar = 1; kamar <= 8; kamar++) {
+      for (let bedNum = 1; bedNum <= 4; bedNum++) {
+        const bedCodeDot = `${kamar}.${bedNum}`;
+        const p = state.data.patients.find((x) => {
+          const b = (x.bed || "").trim();
+          return b === bedCodeDot || b === `${kamar},${bedNum}` || b === `${kamar}${bedNum}`;
+        });
+        const active = p && isBedActive(p);
+        const dpjpCombined = active ? [p.dpjp1, p.dpjp2, p.dpjp3].map((d) => d.trim()).filter(Boolean).join(" + ") : "";
+        const mrsLabel = active ? (p.kategoriSl ? p.kategoriSl.split("(")[0].trim() : "SL 1") : "";
+        const operanVal = operanMap[bedCodeDot] !== undefined ? operanMap[bedCodeDot] : (active ? p.rencana || "" : "");
+
+        pRows.push(`
+          <tr>
+            ${bedNum === 1 ? `<td class="kamar-cell" rowspan="4">${kamar}</td>` : ""}
+            <td class="c">${bedNum}</td>
+            <td>${active ? `<strong>${escHtml(p.nama)}</strong>` : ""}</td>
+            <td style="font-family:var(--font-mono);font-size:7.5pt">${active ? escHtml(`${p.noRm || ""}${p.noReg ? ` / ${p.noReg}` : ""}`) : ""}</td>
+            <td class="c">${active ? escHtml(mrsLabel) : ""}</td>
+            <td class="c">${active ? escHtml(String(p.hariRawat)) : ""}</td>
+            <td>${active ? escHtml(dpjpCombined) : ""}</td>
+            <td>${active ? escHtml(p.diagnosis || "") : ""}</td>
+            <td>${active ? escHtml(operanVal) : ""}</td>
+          </tr>
+        `);
+      }
+    }
+    printEl.innerHTML = `
+      <h1 class="print-title">HANDOVER PASIEN RANAP 1B 05 A — ${dateLabel}</h1>
+      <table class="print-table">
+        <colgroup>
+          <col style="width:4%">
+          <col style="width:3.5%">
+          <col style="width:14%">
+          <col style="width:11%">
+          <col style="width:5.5%">
+          <col style="width:4%">
+          <col style="width:16%">
+          <col style="width:22%">
+          <col style="width:20%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th colspan="2">NO KAMAR</th>
+            <th>NAMA PASIEN</th>
+            <th>MEDREC / REGISTER</th>
+            <th>MRS</th>
+            <th>KET</th>
+            <th>DPJP</th>
+            <th>DIAGNOSA</th>
+            <th>OPERAN</th>
+          </tr>
+        </thead>
+        <tbody>${pRows.join("")}</tbody>
+      </table>
+    `;
+  }
+}
+
+window.saveOperan = function (bedCode, value) {
+  const operanMap = JSON.parse(localStorage.getItem("cakap_los_operan") || "{}");
+  operanMap[bedCode] = value;
+  localStorage.setItem("cakap_los_operan", JSON.stringify(operanMap));
+  showToast(`Operan Bed ${bedCode} tersimpan.`);
+};
+
+const ICON_EDIT = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+const ICON_TRASH = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`;
+
+function renderMaster() {
+  const diags = state.data.master.diagnoses || [];
+  const dpjps = state.data.master.dpjps || [];
+  const nurses = state.data.master.nurses || [];
+
+  const qDiag = (document.getElementById("searchMasterDiag")?.value || "").toLowerCase().trim();
+  const qDpjp = (document.getElementById("searchMasterDpjp")?.value || "").toLowerCase().trim();
+  const qNurse = (document.getElementById("searchMasterNurse")?.value || "").toLowerCase().trim();
+
+  document.getElementById("countDiagnoses").textContent = `${diags.length} item`;
+  document.getElementById("countDpjps").textContent = `${dpjps.length} / 500 dokter`;
+  document.getElementById("countNurses").textContent = `${nurses.length} perawat`;
+
+  const tplDpjpEl = document.getElementById("tplDpjpInput");
+  const tplPerawatEl = document.getElementById("tplPerawatInput");
+  if (tplDpjpEl && state.data.templates) tplDpjpEl.value = state.data.templates.dpjp || "";
+  if (tplPerawatEl && state.data.templates) tplPerawatEl.value = state.data.templates.perawat || "";
+
+  const filtDiags = diags
+    .map((d, origIdx) => ({ ...d, origIdx }))
+    .filter((d) => !qDiag || `${d.name} ${d.ksm}`.toLowerCase().includes(qDiag));
+  document.getElementById("masterDiagBody").innerHTML = filtDiags.map((d) => `
+    <tr>
+      <td>${escHtml(d.name)}</td>
+      <td class="num"><strong>${d.sl}</strong></td>
+      <td>${escHtml(d.ksm)}</td>
+      <td class="num">
+        <div class="master-actions">
+          <button type="button" class="btn btn-secondary btn-icon" title="Edit" aria-label="Edit" onclick="editMasterItem('diagnosis', ${d.origIdx})">${ICON_EDIT}</button>
+          <button type="button" class="btn btn-danger-outline btn-icon" title="Hapus" aria-label="Hapus" onclick="deleteMasterItem('diagnosis', ${d.origIdx})">${ICON_TRASH}</button>
+        </div>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--p-muted)">Tidak ada hasil</td></tr>`;
+
+  const filtDpjps = dpjps
+    .map((d, origIdx) => ({ ...d, origIdx }))
+    .filter((d) => !qDpjp || `${d.name} ${d.wa}`.toLowerCase().includes(qDpjp));
+  document.getElementById("masterDpjpBody").innerHTML = filtDpjps.map((d, i) => `
+    <tr>
+      <td class="num">${i + 1}</td>
+      <td>${escHtml(d.name)}</td>
+      <td style="font-family:var(--font-mono);font-size:12px">${escHtml(d.wa || "-")}</td>
+      <td class="num">
+        <div class="master-actions">
+          <button type="button" class="btn btn-secondary btn-icon" title="Edit" aria-label="Edit" onclick="editMasterItem('dpjp', ${d.origIdx})">${ICON_EDIT}</button>
+          <button type="button" class="btn btn-danger-outline btn-icon" title="Hapus" aria-label="Hapus" onclick="deleteMasterItem('dpjp', ${d.origIdx})">${ICON_TRASH}</button>
+        </div>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--p-muted)">Tidak ada hasil</td></tr>`;
+
+  const filtNurses = nurses
+    .map((n, origIdx) => ({ ...n, origIdx }))
+    .filter((n) => !qNurse || `${n.name} ${n.wa}`.toLowerCase().includes(qNurse));
+  document.getElementById("masterNurseBody").innerHTML = filtNurses.map((n, i) => `
+    <tr>
+      <td class="num">${i + 1}</td>
+      <td>${escHtml(n.name)}</td>
+      <td style="font-family:var(--font-mono);font-size:12px">${escHtml(n.wa || "-")}</td>
+      <td class="num">
+        <div class="master-actions">
+          <button type="button" class="btn btn-secondary btn-icon" title="Edit" aria-label="Edit" onclick="editMasterItem('nurse', ${n.origIdx})">${ICON_EDIT}</button>
+          <button type="button" class="btn btn-danger-outline btn-icon" title="Hapus" aria-label="Hapus" onclick="deleteMasterItem('nurse', ${n.origIdx})">${ICON_TRASH}</button>
+        </div>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--p-muted)">Tidak ada hasil</td></tr>`;
+}
+
+// ===== Actions =====
+window.quickUpdateReminder = async function (slotIndex, value) {
+  const p = state.data.patients.find((x) => x.slotIndex === slotIndex);
+  if (!p) return;
+  p.statusIngatkan = value;
+  await postToSheet({ action: "updateStatus", baseRow: p.baseRow, statusIngatkan: value });
+};
+
+window.openPatientModal = function (slotIndex) {
+  const modal = document.getElementById("patientModal");
+  const isNew = slotIndex === null || slotIndex === undefined;
+  let p;
+  if (isNew) {
+    // Find first empty bed or next slot
+    p = state.data.patients.find((x) => !isBedActive(x)) || {
+      slotIndex: state.data.patients.length,
+      baseRow: 7 + state.data.patients.length * 3,
+      bed: "",
+      nama: "",
+      noRm: "",
+      noReg: "",
+      diagnosis: "",
+      kategoriSl: "SL 1 (3-5 Hr)",
+      dpjp1: "",
+      dpjp2: "",
+      dpjp3: "",
+      perawatPj: "",
+      tglMasuk: toDisplayDate(new Date().toISOString().slice(0, 10)),
+      targetSl: 5,
+      statusIngatkan: "Belum Perlu",
+      rencana: "",
+    };
+  } else {
+    p = state.data.patients.find((x) => x.slotIndex === slotIndex);
+  }
+
+  document.getElementById("modalTitle").textContent = isBedActive(p) ? `Edit Pasien · Bed ${p.bed}` : `Input Pasien · Bed ${p.bed || "Baru"}`;
+  document.getElementById("fSlotIndex").value = p.slotIndex;
+  document.getElementById("fBaseRow").value = p.baseRow;
+  document.getElementById("fBed").value = p.bed || "";
+  document.getElementById("fTglMasuk").value = toInputDate(p.tglMasuk) || new Date().toISOString().slice(0, 10);
+  document.getElementById("fNama").value = isBedActive(p) ? p.nama : "";
+  document.getElementById("fNoRm").value = p.noRm || "";
+  document.getElementById("fNoReg").value = p.noReg || "";
+  document.getElementById("fDiagnosis").value = p.diagnosis || "";
+  document.getElementById("fKategoriSl").value = p.kategoriSl || "SL 1 (3-5 Hr)";
+  document.getElementById("fTargetSl").value = p.targetSl || 5;
+  document.getElementById("fDpjp1").value = p.dpjp1 || "";
+  document.getElementById("fDpjp2").value = p.dpjp2 || "";
+  document.getElementById("fDpjp3").value = p.dpjp3 || "";
+  document.getElementById("fPerawatPj").value = p.perawatPj || "";
+  document.getElementById("fStatusIngatkan").value = p.statusIngatkan || "Belum Perlu";
+  document.getElementById("fRencana").value = p.rencana || "";
+  document.getElementById("btnClearBed").style.display = isBedActive(p) ? "inline-flex" : "none";
+
+  modal.showModal();
+};
+
+function findPhone(list, name) {
+  if (!name) return "";
+  const target = name.trim().toLowerCase();
+  const found = (list || []).find((x) => x.name.trim().toLowerCase() === target);
+  return found ? found.wa : "";
+}
+
+function buildWaMessage(template, vars) {
+  let msg = template || "";
+  Object.entries(vars).forEach(([k, v]) => {
+    msg = msg.split(k).join(v || "-");
+  });
+  return msg;
+}
+
+window.openWaModal = function (slotIndex) {
+  const p = state.data.patients.find((x) => x.slotIndex === slotIndex);
+  if (!p) return;
+
+  const salam = getGreetingWib();
+  const pasienFull = `${p.nama}${p.noRm || p.noReg ? ` (${p.noRm}${p.noRm && p.noReg ? " | " : ""}${p.noReg})` : ""}`;
+  const recipients = [
+    { role: "DPJP 1 (Utama)", name: p.dpjp1, wa: findPhone(state.data.master.dpjps, p.dpjp1), isNurse: false },
+    { role: "DPJP 2 (Bersama)", name: p.dpjp2, wa: findPhone(state.data.master.dpjps, p.dpjp2), isNurse: false },
+    { role: "DPJP 3 (Bersama)", name: p.dpjp3, wa: findPhone(state.data.master.dpjps, p.dpjp3), isNurse: false },
+    { role: "Perawat PJ", name: p.perawatPj, wa: findPhone(state.data.master.nurses, p.perawatPj), isNurse: true },
+  ].filter((r) => r.name && r.name.trim());
+
+  const body = document.getElementById("waModalBody");
+  if (!recipients.length) {
+    body.innerHTML = `<p class="muted">Belum ada DPJP atau Perawat PJ yang dipilih untuk pasien ini.</p>`;
+  } else {
+    body.innerHTML = recipients.map((r) => {
+      const msg = r.isNurse
+        ? buildWaMessage(state.data.templates.perawat, {
+            "[SALAM]": salam,
+            "[PERAWAT]": r.name,
+            "[DOKTER]": [p.dpjp1, p.dpjp2, p.dpjp3].filter(Boolean).join(", "),
+            "[SL]": p.kategoriSl || "SL",
+            "[PASIEN]": pasienFull,
+            "[KAMAR]": p.bed,
+            "[DIAGNOSIS]": p.diagnosis,
+            "[H]": String(p.hariRawat),
+          })
+        : buildWaMessage(state.data.templates.dpjp, {
+            "[SALAM]": salam,
+            "[DOKTER]": `${r.name} (${r.role})`,
+            "[PASIEN]": pasienFull,
+            "[KAMAR]": p.bed,
+            "[DIAGNOSIS]": p.diagnosis,
+            "[SL]": p.kategoriSl || "SL",
+            "[HARI]": String(p.hariRawat),
+            "[TARGET]": String(p.targetSl),
+          });
+      const waHref = r.wa ? `https://api.whatsapp.com/send?phone=${r.wa}&text=${encodeURIComponent(msg)}` : "";
+      return `
+        <div class="wa-preview-box">
+          <strong>${escHtml(r.role)}: ${escHtml(r.name)}</strong>
+          <span class="muted small-note" style="margin-left:8px">${r.wa ? `WA: ${escHtml(r.wa)}` : "No. HP belum terdaftar di Master"}</span>
+          <pre>${escHtml(msg)}</pre>
+          ${waHref
+            ? `<a class="btn btn-wa btn-sm" href="${waHref}" target="_blank" rel="noopener noreferrer">Buka WhatsApp</a>`
+            : `<span class="status-pill status-amber">Lengkapi No. HP di Tab 2 Master</span>`}
+        </div>
+      `;
+    }).join("");
+  }
+  document.getElementById("waModal").showModal();
+};
+
+window.saveTtvRow = async function (idx) {
+  const row = state.data.ttv[idx];
+  if (!row) return;
+  const inputs = document.querySelectorAll(`[data-ttv="${idx}"]`);
+  const data = {};
+  inputs.forEach((inp) => { data[inp.dataset.field] = inp.value.trim(); });
+  row[state.ttvShift] = data;
+  await postToSheet({ action: "updateTtv", rowNum: row.rowNum, shift: state.ttvShift, data });
+};
+
+// ===== Event Listeners =====
+document.addEventListener("DOMContentLoaded", () => {
+  // Default Tgl Pantau = hari ini (WIB)
+  const wib = getWibNow();
+  const todayStr = `${wib.getFullYear()}-${String(wib.getMonth() + 1).padStart(2, "0")}-${String(wib.getDate()).padStart(2, "0")}`;
+  state.refDate = todayStr;
+  const refInput = document.getElementById("refDateInput");
+  if (refInput) {
+    refInput.value = todayStr;
+    refInput.addEventListener("change", (e) => {
+      state.refDate = e.target.value || todayStr;
+      normalizePatients();
+      renderAll();
+    });
+  }
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("is-active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      document.getElementById(`panel-${btn.dataset.tab}`).classList.add("is-active");
+      state.activeTab = btn.dataset.tab;
+    });
+  });
+
+  // KPI Filter
+  document.querySelectorAll("[data-kpi-filter]").forEach((card) => {
+    card.addEventListener("click", () => {
+      document.querySelectorAll("[data-kpi-filter]").forEach((c) => c.classList.remove("is-active"));
+      card.classList.add("is-active");
+      state.kpiFilter = card.dataset.kpiFilter;
+      renderDisplayTable();
+    });
+  });
+
+  // Search & Filters
+  document.getElementById("searchPatient").addEventListener("input", (e) => {
+    state.search = e.target.value;
+    renderDisplayTable();
+  });
+  document.getElementById("filterStatus").addEventListener("change", (e) => {
+    state.statusFilter = e.target.value;
+    state.kpiFilter = "ALL";
+    document.querySelectorAll("[data-kpi-filter]").forEach((c) => c.classList.toggle("is-active", c.dataset.kpiFilter === "ALL"));
+    renderDisplayTable();
+  });
+  document.getElementById("filterDpjp").addEventListener("change", (e) => {
+    state.dpjpFilter = e.target.value;
+    renderDisplayTable();
+  });
+
+  // TTV Shift Switch
+  document.querySelectorAll("[data-shift]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-shift]").forEach((b) => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      state.ttvShift = btn.dataset.shift;
+      renderTtvTable();
+    });
+  });
+
+  // Auto-fill Target SL when selecting Diagnosis from Master
+  document.getElementById("fDiagnosis").addEventListener("change", (e) => {
+    const val = e.target.value.trim().toLowerCase();
+    const match = (state.data.master.diagnoses || []).find((d) => d.name.toLowerCase() === val);
+    if (match) document.getElementById("fTargetSl").value = match.sl;
+  });
+
+  // Patient Modal controls
+  document.getElementById("btnAddPatient").addEventListener("click", () => openPatientModal(null));
+  document.getElementById("btnCloseModal").addEventListener("click", () => document.getElementById("patientModal").close());
+  document.getElementById("btnCancelModal").addEventListener("click", () => document.getElementById("patientModal").close());
+  document.getElementById("btnCloseWaModal").addEventListener("click", () => document.getElementById("waModal").close());
+
+  document.getElementById("patientForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const slotIndex = Number(document.getElementById("fSlotIndex").value);
+    const updated = {
+      slotIndex,
+      baseRow: Number(document.getElementById("fBaseRow").value),
+      bed: document.getElementById("fBed").value.trim(),
+      nama: document.getElementById("fNama").value.trim(),
+      noRm: document.getElementById("fNoRm").value.trim(),
+      noReg: document.getElementById("fNoReg").value.trim(),
+      diagnosis: document.getElementById("fDiagnosis").value.trim(),
+      kategoriSl: document.getElementById("fKategoriSl").value,
+      targetSl: Number(document.getElementById("fTargetSl").value) || 5,
+      dpjp1: document.getElementById("fDpjp1").value.trim(),
+      dpjp2: document.getElementById("fDpjp2").value.trim(),
+      dpjp3: document.getElementById("fDpjp3").value.trim(),
+      perawatPj: document.getElementById("fPerawatPj").value.trim(),
+      tglMasuk: toDisplayDate(document.getElementById("fTglMasuk").value),
+      statusIngatkan: document.getElementById("fStatusIngatkan").value,
+      rencana: document.getElementById("fRencana").value.trim(),
+    };
+
+    const existingIdx = state.data.patients.findIndex((x) => x.slotIndex === slotIndex);
+    if (existingIdx >= 0) state.data.patients[existingIdx] = updated;
+    else state.data.patients.push(updated);
+
+    normalizePatients();
+    renderAll();
+    document.getElementById("patientModal").close();
+    await postToSheet({ action: "updatePatient", patient: updated });
+  });
+
+  document.getElementById("btnClearBed").addEventListener("click", async () => {
+    const slotIndex = Number(document.getElementById("fSlotIndex").value);
+    const p = state.data.patients.find((x) => x.slotIndex === slotIndex);
+    if (!p) return;
+    p.nama = "";
+    p.noRm = "";
+    p.noReg = "";
+    p.diagnosis = "";
+    p.dpjp1 = "";
+    p.dpjp2 = "";
+    p.dpjp3 = "";
+    p.perawatPj = "";
+    p.tglMasuk = "";
+    p.statusIngatkan = "Belum Perlu";
+    p.rencana = "";
+    normalizePatients();
+    renderAll();
+    document.getElementById("patientModal").close();
+    await postToSheet({ action: "clearPatient", baseRow: p.baseRow });
+  });
+
+  // Sync button
+  document.getElementById("btnManualSync").addEventListener("click", () => syncFromSheet(false));
+  document.getElementById("btnCopySheetLink")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText("https://docs.google.com/spreadsheets/d/1DlcMRJDbMwsmitefYauBsafygrZ85-65GiOtQAj8Dis/edit");
+      showToast("Link Google Spreadsheet berhasil disalin!");
+    } catch (_) {
+      showToast("Gagal menyalin link.");
+    }
+  });
+
+  // Auto-sync every 60 seconds when connected
+  setInterval(() => {
+    if (state.gasUrl && !state.syncing) syncFromSheet(true);
+  }, 60000);
+
+  // Save WhatsApp Templates
+  document.getElementById("btnSaveTemplates")?.addEventListener("click", async () => {
+    const dpjp = document.getElementById("tplDpjpInput").value.trim();
+    const perawat = document.getElementById("tplPerawatInput").value.trim();
+    state.data.templates = { dpjp, perawat };
+    await postToSheet({ action: "updateTemplates", dpjp, perawat });
+  });
+
+  // Master Search Filters
+  ["searchMasterDiag", "searchMasterDpjp", "searchMasterNurse"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", renderMaster);
+  });
+
+  // Master Data Add / Edit / Delete Modals (Terpisah: Diagnosis, DPJP, Perawat PJ)
+  let masterEditState = null;
+
+  function openDiagModal(editIdx = null) {
+    const isEdit = editIdx !== null;
+    const item = isEdit ? state.data.master.diagnoses[editIdx] : { name: "", sl: 5, ksm: "" };
+    masterEditState = isEdit ? { type: "diagnosis", idx: editIdx, rowNum: item.rowNum || (10 + editIdx) } : null;
+    document.getElementById("mType").value = "diagnosis";
+    document.getElementById("masterModalTitle").textContent = isEdit ? "Edit Master Diagnosis & SL BPJS" : "Tambah Master Diagnosis & SL BPJS";
+    document.getElementById("masterFormFields").innerHTML = `
+      <div class="field span-2">
+        <label for="mDiagName">Nama Diagnosis & Kode INA-CBG</label>
+        <input type="text" id="mDiagName" required value="${escHtml(item.name)}" placeholder="Contoh: Sepsis Berat (INA-CBG A-4-10)">
+      </div>
+      <div class="field">
+        <label for="mDiagSl">Target SL BPJS (Hari)</label>
+        <input type="number" id="mDiagSl" min="1" max="60" value="${item.sl || 5}" required>
+      </div>
+      <div class="field">
+        <label for="mDiagKsm">KSM / Catatan</label>
+        <input type="text" id="mDiagKsm" value="${escHtml(item.ksm)}" placeholder="Contoh: KSM Penyakit Dalam">
+      </div>
+    `;
+    document.getElementById("masterModal").showModal();
+  }
+
+  function openStaffModal(role, editIdx = null) {
+    const isDpjp = role === "DPJP";
+    const list = isDpjp ? state.data.master.dpjps : state.data.master.nurses;
+    const isEdit = editIdx !== null;
+    const item = isEdit ? list[editIdx] : { name: "", wa: "" };
+    masterEditState = isEdit ? { type: isDpjp ? "dpjp" : "nurse", idx: editIdx, rowNum: item.rowNum || (10 + editIdx) } : null;
+    document.getElementById("mType").value = isDpjp ? "dpjp" : "nurse";
+    document.getElementById("masterModalTitle").textContent = `${isEdit ? "Edit" : "Tambah"} Master ${isDpjp ? "Dokter DPJP" : "Perawat PJ"}`;
+    document.getElementById("masterFormFields").innerHTML = `
+      <div class="field span-2">
+        <label for="mStaffName">${isDpjp ? "Nama Lengkap & Gelar Dokter DPJP" : "Nama Lengkap & Gelar Perawat PJ"}</label>
+        <input type="text" id="mStaffName" required value="${escHtml(item.name)}" placeholder="${isDpjp ? "Contoh: dr. Budi Santoso, Sp.PD" : "Contoh: Ns. Siti Aminah, S.Kep., Ners"}">
+      </div>
+      <div class="field span-2">
+        <label for="mStaffWa">No. WhatsApp Aktif (format awalan 628... tanpa + atau spasi)</label>
+        <input type="text" id="mStaffWa" required value="${escHtml(item.wa)}" placeholder="6281234567890">
+      </div>
+    `;
+    document.getElementById("masterModal").showModal();
+  }
+
+  window.editMasterItem = function (type, idx) {
+    if (type === "diagnosis") openDiagModal(idx);
+    else if (type === "dpjp") openStaffModal("DPJP", idx);
+    else openStaffModal("Perawat PJ", idx);
+  };
+
+  window.deleteMasterItem = async function (type, idx) {
+    const list = type === "diagnosis" ? state.data.master.diagnoses : type === "dpjp" ? state.data.master.dpjps : state.data.master.nurses;
+    const item = list[idx];
+    if (!item) return;
+    if (!confirm(`Hapus "${item.name}" dari Master?`)) return;
+    const rowNum = item.rowNum || (10 + idx);
+    list.splice(idx, 1);
+    populateFilterDropdowns();
+    renderMaster();
+    if (type === "diagnosis") {
+      await postToSheet({ action: "deleteMasterDiagnosis", rowNum });
+    } else {
+      await postToSheet({ action: "deleteMasterStaff", role: type === "dpjp" ? "DPJP" : "Perawat PJ", rowNum });
+    }
+  };
+
+  document.getElementById("btnAddDiag").addEventListener("click", () => openDiagModal(null));
+  document.getElementById("btnAddDpjp").addEventListener("click", () => openStaffModal("DPJP", null));
+  document.getElementById("btnAddNurse").addEventListener("click", () => openStaffModal("Perawat PJ", null));
+
+  document.getElementById("btnCloseMasterModal").addEventListener("click", () => document.getElementById("masterModal").close());
+  document.getElementById("btnCancelMasterModal").addEventListener("click", () => document.getElementById("masterModal").close());
+
+  document.getElementById("btnOpenGuideModal")?.addEventListener("click", () => document.getElementById("guideModal").showModal());
+  document.getElementById("btnCloseGuideModal")?.addEventListener("click", () => document.getElementById("guideModal").close());
+  document.getElementById("btnOkGuideModal")?.addEventListener("click", () => document.getElementById("guideModal").close());
+
+  document.getElementById("btnPrintHandover")?.addEventListener("click", () => {
+    renderHandover();
+    window.print();
+  });
+  document.getElementById("btnCopyHandover")?.addEventListener("click", async () => {
+    const operanMap = JSON.parse(localStorage.getItem("cakap_los_operan") || "{}");
+    const lines = [document.getElementById("handoverTitle").textContent, ""];
+    for (let k = 1; k <= 8; k++) {
+      for (let b = 1; b <= 4; b++) {
+        const code = `${k}.${b}`;
+        const p = state.data.patients.find((x) => {
+          const xb = (x.bed || "").trim();
+          return xb === code || xb === `${k},${b}` || xb === `${k}${b}`;
+        });
+        if (p && isBedActive(p)) {
+          const op = operanMap[code] || p.rencana || "-";
+          lines.push(`*${code}* ${p.nama} (${p.noRm || "-"}) | Hari ke-${p.hariRawat} | ${p.dpjp1} | Operan: ${op}`);
+        }
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      showToast("Ringkasan Handover berhasil disalin!");
+    } catch (_) {
+      showToast("Gagal menyalin teks handover.");
+    }
+  });
+
+  document.getElementById("masterForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const type = document.getElementById("mType").value;
+    if (type === "diagnosis") {
+      const name = document.getElementById("mDiagName").value.trim();
+      const sl = Number(document.getElementById("mDiagSl").value) || 5;
+      const ksm = document.getElementById("mDiagKsm").value.trim();
+      if (masterEditState) {
+        state.data.master.diagnoses[masterEditState.idx] = { rowNum: masterEditState.rowNum, name, sl, ksm };
+        populateFilterDropdowns();
+        renderMaster();
+        document.getElementById("masterModal").close();
+        await postToSheet({ action: "updateMasterDiagnosis", rowNum: masterEditState.rowNum, name, sl, ksm });
+      } else {
+        state.data.master.diagnoses.push({ name, sl, ksm });
+        populateFilterDropdowns();
+        renderMaster();
+        document.getElementById("masterModal").close();
+        await postToSheet({ action: "addMasterDiagnosis", name, sl, ksm });
+      }
+    } else {
+      const role = type === "dpjp" ? "DPJP" : "Perawat PJ";
+      const list = type === "dpjp" ? state.data.master.dpjps : state.data.master.nurses;
+      const name = document.getElementById("mStaffName").value.trim();
+      const wa = document.getElementById("mStaffWa").value.replace(/[^0-9]/g, "");
+      if (masterEditState) {
+        list[masterEditState.idx] = { rowNum: masterEditState.rowNum, name, wa };
+        populateFilterDropdowns();
+        renderMaster();
+        document.getElementById("masterModal").close();
+        await postToSheet({ action: "updateMasterStaff", role, rowNum: masterEditState.rowNum, name, wa });
+      } else {
+        list.push({ name, wa });
+        populateFilterDropdowns();
+        renderMaster();
+        document.getElementById("masterModal").close();
+        await postToSheet({ action: "addMasterStaff", role, name, wa });
+      }
+    }
+  });
+
+  loadInitialData();
+});

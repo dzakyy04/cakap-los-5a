@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="id" data-type="software" data-radius="soft">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CAKAP LOS RSMH — Cerdas Akurat Koordinasi Aktif Pemantauan LOS</title>
+  <meta name="description" content="CAKAP LOS (Cerdas Akurat Koordinasi Aktif Pemantauan LOS): Aplikasi web pemantauan Length of Stay pasien BPJS/JKN Gedung Rawat Inap 1B Kris Lantai 5A RSMH.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" type="image/png" href="assets/logo-favico.png">
+  <link rel="apple-touch-icon" href="assets/logo-favico.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=15">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <img src="assets/new-logo-rsmh.png" alt="Logo RSMH Palembang" class="brand-logo">
+        <span class="brand-divider" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">CAKAP LOS<span class="brand-unit">Rawat Inap 1B · Lt. 5A</span></div>
+          <div class="brand-acronym">Cerdas Akurat Koordinasi Aktif Pemantauan LOS</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="sync-pill" id="btnManualSync" title="Klik untuk sinkronkan data terbaru dari Google Sheets">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncLabel">Mode Preview Lokal</span>
+        </button>
+        <a class="btn btn-primary" id="linkSpreadsheet" href="https://docs.google.com/spreadsheets/d/1DlcMRJDbMwsmitefYauBsafygrZ85-65GiOtQAj8Dis/edit" target="_blank" rel="noopener noreferrer">
+          Buka Spreadsheet
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="wrap main-wrap">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Ringkasan Status LOS Pasien">
+      <button type="button" class="kpi-card is-active" data-kpi-filter="ALL">
+        <span class="kpi-label">Total Pasien Aktif</span>
+        <span class="kpi-value" id="kpiTotal">0</span>
+        <span class="kpi-meta" id="kpiBedCapacity">dari 32 bed</span>
+      </button>
+      <button type="button" class="kpi-card kpi-green" data-kpi-filter="HIJAU">
+        <span class="kpi-label">Hijau · Aman</span>
+        <span class="kpi-value" id="kpiHijau">0</span>
+        <span class="kpi-meta">Di bawah batas SL</span>
+      </button>
+      <button type="button" class="kpi-card kpi-amber" data-kpi-filter="KUNING">
+        <span class="kpi-label">Kuning · Batas SL</span>
+        <span class="kpi-value" id="kpiKuning">0</span>
+        <span class="kpi-meta">Perlu evaluasi visite</span>
+      </button>
+      <button type="button" class="kpi-card kpi-red" data-kpi-filter="MERAH">
+        <span class="kpi-label">Merah · Overstay</span>
+        <span class="kpi-value" id="kpiMerah">0</span>
+        <span class="kpi-meta">Lewat target SL BPJS</span>
+      </button>
+    </section>
+
+    <!-- Navigation Tabs (Urutan 1-6 sama persis dengan Spreadsheet & Buku Panduan) -->
+    <nav class="tabs-bar" aria-label="Menu Modul CAKAP LOS">
+      <button type="button" class="tab-btn is-active" data-tab="display">1. Nurse Station Display</button>
+      <button type="button" class="tab-btn" data-tab="master">2. Master SL, DPJP &amp; Perawat PJ</button>
+      <button type="button" class="tab-btn" data-tab="dpjp">3. Rekap Pasien per DPJP</button>
+      <button type="button" class="tab-btn" data-tab="kamar">4. Rekap Pasien per Kamar</button>
+      <button type="button" class="tab-btn" data-tab="ttv">5. Pemantau TTV per Kamar</button>
+      <button type="button" class="tab-btn" data-tab="handover">6. Handover Pasien per Shift</button>
+    </nav>
+
+    <!-- TAB 1: NURSE STATION DISPLAY -->
+    <section class="tab-panel is-active" id="panel-display">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box">
+            <input type="search" id="searchPatient" placeholder="Cari nama pasien, No. RM, kamar, atau diagnosis..." aria-label="Cari pasien">
+          </div>
+          <select id="filterStatus" aria-label="Filter status LOS">
+            <option value="ALL">Semua Status LOS</option>
+            <option value="MERAH">Merah (Overstay)</option>
+            <option value="KUNING">Kuning (Batas SL)</option>
+            <option value="HIJAU">Hijau (Aman)</option>
+            <option value="KOSONG">Bed Kosong</option>
+          </select>
+          <select id="filterDpjp" aria-label="Filter DPJP">
+            <option value="ALL">Semua DPJP</option>
+          </select>
+        </div>
+        <div class="toolbar-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="date-ref-box" title="Tanggal Pemantauan (seperti Sel F2 di Spreadsheet)">
+            <label for="refDateInput">Tgl Pantau:</label>
+            <input type="date" id="refDateInput" aria-label="Tanggal Pemantauan">
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAddPatient">+ Input Pasien Baru</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Bed</th>
+                <th>Pasien &amp; No. RM / Reg</th>
+                <th>Diagnosis &amp; Kategori SL</th>
+                <th>DPJP (Utama &amp; Bersama)</th>
+                <th>Perawat PJ</th>
+                <th class="num">Tgl Masuk</th>
+                <th class="num">Hari / SL</th>
+                <th>Status LOS</th>
+                <th>Ingatkan &amp; Visite</th>
+                <th>Aksi Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="patientTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REKAP DPJP -->
+    <section class="tab-panel" id="panel-dpjp">
+      <div class="section-head">
+        <div>
+          <h2>Rekapitulasi Pasien per DPJP</h2>
+          <p class="muted">Dihitung otomatis dari data Nurse Station Display (DPJP Utama &amp; Rawat Bersama).</p>
+        </div>
+      </div>
+      <div class="dpjp-grid" id="dpjpGrid"></div>
+    </section>
+
+    <!-- TAB 3: PETA KAMAR -->
+    <section class="tab-panel" id="panel-kamar">
+      <div class="section-head">
+        <div>
+          <h2>Peta Okupansi Kamar &amp; Bed (1.1 – 8.4)</h2>
+          <p class="muted">Klik salah satu bed untuk melihat detail, mengirim WhatsApp, atau mengedit data pasien.</p>
+        </div>
+      </div>
+      <div class="bed-grid" id="bedGrid"></div>
+    </section>
+
+    <!-- TAB 4: PEMANTAU TTV -->
+    <section class="tab-panel" id="panel-ttv">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <h2 class="inline-title">Pemantau TTV per Kamar</h2>
+          <div class="shift-switch" role="group" aria-label="Pilih shift TTV">
+            <button type="button" class="shift-btn is-active" data-shift="pagi">Pagi (07–14)</button>
+            <button type="button" class="shift-btn" data-shift="siang">Siang (14–21)</button>
+            <button type="button" class="shift-btn" data-shift="malam">Malam (21–07)</button>
+          </div>
+        </div>
+        <div class="toolbar-right">
+          <span class="muted small-note">Edit nilai langsung lalu klik Simpan pada baris pasien.</span>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="data-table ttv-table">
+            <thead>
+              <tr>
+                <th>Bed</th>
+                <th>Nama Pasien</th>
+                <th>TD (mmHg)</th>
+                <th>HR (x/mnt)</th>
+                <th>RR (x/mnt)</th>
+                <th>Suhu (°C)</th>
+                <th>SpO2 (%)</th>
+                <th>BSS (mg/dL)</th>
+                <th>Simpan</th>
+              </tr>
+            </thead>
+            <tbody id="ttvTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: HANDOVER PASIEN RANAP 1B 05 A -->
+    <section class="tab-panel" id="panel-handover">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div>
+            <h2 class="inline-title" id="handoverTitle">HANDOVER PASIEN RANAP 1B 05 A</h2>
+            <p class="muted" id="handoverSubtitle">Terhubung otomatis dari Nurse Station Display (Kamar 1–8, Bed 1–4).</p>
+          </div>
+        </div>
+        <div class="toolbar-right" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-secondary" id="btnCopyHandover">Salin Teks Handover</button>
+          <button type="button" class="btn btn-primary" id="btnPrintHandover">Cetak Handover</button>
+        </div>
+      </div>
+      <div id="handoverRoomsContainer" class="handover-rooms-list"></div>
+      <div id="printHandoverSheet" class="print-only-sheet" aria-hidden="true"></div>
+    </section>
+
+    <!-- TAB 2: MASTER SL, DPJP & PERAWAT PJ (TERPISAH SEPERTI SPREADSHEET) -->
+    <section class="tab-panel" id="panel-master">
+      <div class="section-head">
+        <div>
+          <h2>2. Master SL, DPJP (500 Dokter) &amp; Perawat PJ</h2>
+          <p class="muted">Susunan tabel disamakan dengan Tab 2 Spreadsheet. Data yang ditambahkan di sini langsung muncul di dropdown Tab 1 &amp; mengaktifkan tombol WA.</p>
+        </div>
+      </div>
+
+      <!-- Editor Template Pesan WhatsApp (Sel A4 & A6) -->
+      <div class="info-card" style="margin-bottom:16px">
+        <div class="info-card-top">
+          <div>
+            <h3 class="info-card-title" style="margin:0">Editor Template Pesan WhatsApp</h3>
+            <p class="muted small-note" style="margin:2px 0 0">Perubahan langsung berlaku saat klik Kirim WA &amp; tersinkron ke sel A4 / A6 Spreadsheet.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveTemplates">Simpan Template WA</button>
+        </div>
+        <div class="tpl-grid">
+          <div class="field">
+            <label for="tplDpjpInput">Template WA DPJP <span class="muted small-note">([SALAM], [DOKTER], [PASIEN], [KAMAR], [DIAGNOSIS], [SL], [HARI], [TARGET])</span></label>
+            <textarea id="tplDpjpInput" rows="6"></textarea>
+          </div>
+          <div class="field">
+            <label for="tplPerawatInput">Template WA Perawat PJ <span class="muted small-note">([SALAM], [PERAWAT], [DOKTER], [SL], [PASIEN], [KAMAR], [DIAGNOSIS], [H])</span></label>
+            <textarea id="tplPerawatInput" rows="6"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="master-grid-3">
+        <!-- 1. Master Diagnosis & SL BPJS -->
+        <div class="table-card">
+          <div class="card-header-bar">
+            <div>
+              <h3>Diagnosis Utama &amp; SL BPJS</h3>
+              <span class="badge" id="countDiagnoses">0</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddDiag">+ Tambah Diagnosis</button>
+          </div>
+          <div class="master-search-bar">
+            <input type="search" id="searchMasterDiag" placeholder="Cari diagnosis / KSM..." aria-label="Cari master diagnosis">
+          </div>
+          <div class="table-scroll max-h-table">
+            <table class="data-table">
+              <thead>
+                <tr><th>Diagnosis &amp; Kode INA-CBG</th><th class="num">SL</th><th>KSM</th><th class="num">Aksi</th></tr>
+              </thead>
+              <tbody id="masterDiagBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. Master Dokter DPJP (Terpisah) -->
+        <div class="table-card">
+          <div class="card-header-bar">
+            <div>
+              <h3>Master Dokter DPJP</h3>
+              <span class="badge" id="countDpjps">0</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddDpjp">+ Tambah DPJP</button>
+          </div>
+          <div class="master-search-bar">
+            <input type="search" id="searchMasterDpjp" placeholder="Cari nama dokter DPJP..." aria-label="Cari master DPJP">
+          </div>
+          <div class="table-scroll max-h-table">
+            <table class="data-table">
+              <thead>
+                <tr><th class="num">No</th><th>Nama Dokter DPJP</th><th>No. WA</th><th class="num">Aksi</th></tr>
+              </thead>
+              <tbody id="masterDpjpBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. Master Perawat PJ (Terpisah) -->
+        <div class="table-card">
+          <div class="card-header-bar">
+            <div>
+              <h3>Master Perawat PJ</h3>
+              <span class="badge" id="countNurses">0</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddNurse">+ Tambah Perawat</button>
+          </div>
+          <div class="master-search-bar">
+            <input type="search" id="searchMasterNurse" placeholder="Cari nama perawat PJ..." aria-label="Cari master perawat">
+          </div>
+          <div class="table-scroll max-h-table">
+            <table class="data-table">
+              <thead>
+                <tr><th class="num">No</th><th>Nama Perawat PJ</th><th>No. WA</th><th class="num">Aksi</th></tr>
+              </thead>
+              <tbody id="masterNurseBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informasi Koneksi Spreadsheet & Panduan Resmi SOP -->
+      <div class="info-split-grid">
+        <div class="info-card">
+          <div class="info-card-top">
+            <span class="status-pill status-green">● Sinkronisasi 2 Arah Aktif</span>
+            <span class="badge">Google Sheets</span>
+          </div>
+          <h3 class="info-card-title">CAKAP LOS LANTAI 5A — Monitoring LOS &amp; SL BPJS</h3>
+          <p class="muted">Setiap perubahan data pasien, TTV, maupun Master Data di web ini langsung tersimpan ke spreadsheet di bawah.</p>
+          <div class="info-card-actions">
+            <a class="btn btn-primary btn-sm" href="https://docs.google.com/spreadsheets/d/1DlcMRJDbMwsmitefYauBsafygrZ85-65GiOtQAj8Dis/edit" target="_blank" rel="noopener noreferrer">Buka Spreadsheet</a>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCopySheetLink">Salin Link</button>
+          </div>
+          <div class="info-card-foot">
+            Inovator: Yunita Ika Sari, S.Kep., Ners · Dian Agustiani, S.Kep., Ners · Etika Rahmawati, S.Kep., Ners
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-top">
+            <h3 class="info-card-title" style="margin:0">Panduan Cepat Operasional</h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnOpenGuideModal">Lihat Panduan Lengkap (SOP)</button>
+          </div>
+          <div class="sop-steps">
+            <div class="sop-step">
+              <span class="sop-num">1</span>
+              <div><strong>Tab 1 (Nurse Station):</strong> Input bed, identitas, diagnosis, SL, DPJP 1–3, Perawat PJ, dan Tgl Masuk. Hari rawat &amp; warna status otomatis terhitung.</div>
+            </div>
+            <div class="sop-step">
+              <span class="sop-num">2</span>
+              <div><strong>Tambah / Edit Master (Tab 2):</strong> Tambah, edit, atau hapus Diagnosis, Dokter DPJP (500 slot), dan Perawat PJ (format WA <code>628...</code>). Otomatis masuk ke dropdown Tab 1.</div>
+            </div>
+            <div class="sop-step">
+              <span class="sop-num">3</span>
+              <div><strong>Tab 3–6 (Rekap, TTV &amp; Handover):</strong> Rekap DPJP, Rekap Kamar, Pemantau TTV 3 Shift, dan Handover Shift otomatis terhubung dari Tab 1.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL EDIT / TAMBAH PASIEN -->
+  <dialog class="modal" id="patientModal" aria-labelledby="modalTitle">
+    <form method="dialog" class="modal-box" id="patientForm">
+      <div class="modal-head">
+        <h3 id="modalTitle">Edit Data Pasien</h3>
+        <button type="button" class="icon-close" id="btnCloseModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="fSlotIndex">
+        <input type="hidden" id="fBaseRow">
+        <div class="form-grid">
+          <div class="field">
+            <label for="fBed">Kamar &amp; Bed</label>
+            <input type="text" id="fBed" required placeholder="Contoh: 1.1">
+          </div>
+          <div class="field">
+            <label for="fTglMasuk">Tgl Masuk</label>
+            <input type="date" id="fTglMasuk" required>
+          </div>
+          <div class="field span-2">
+            <label for="fNama">Nama Pasien</label>
+            <input type="text" id="fNama" required placeholder="Nama lengkap pasien">
+          </div>
+          <div class="field">
+            <label for="fNoRm">No. Rekam Medis</label>
+            <input type="text" id="fNoRm" placeholder="0001234567">
+          </div>
+          <div class="field">
+            <label for="fNoReg">No. Registrasi</label>
+            <input type="text" id="fNoReg" placeholder="202612050001">
+          </div>
+          <div class="field span-2">
+            <label for="fDiagnosis">Diagnosis Utama / Kode INA-CBG</label>
+            <input type="text" id="fDiagnosis" list="diagList" placeholder="Ketik atau pilih diagnosis">
+            <datalist id="diagList"></datalist>
+          </div>
+          <div class="field">
+            <label for="fKategoriSl">Kategori SL</label>
+            <select id="fKategoriSl">
+              <option value="SL 1 (3-5 Hr)">SL 1 (3-5 Hr)</option>
+              <option value="SL 2 (7 Hr)">SL 2 (7 Hr)</option>
+              <option value="SL 3 (10 Hr)">SL 3 (10 Hr)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fTargetSl">Target SL BPJS (Hari)</label>
+            <input type="number" id="fTargetSl" min="1" max="60" value="5" required>
+          </div>
+          <div class="field span-2">
+            <label for="fDpjp1">DPJP 1 (Utama)</label>
+            <input type="text" id="fDpjp1" list="dpjpList" placeholder="Pilih dokter DPJP utama">
+          </div>
+          <div class="field">
+            <label for="fDpjp2">DPJP 2 (Rawat Bersama)</label>
+            <input type="text" id="fDpjp2" list="dpjpList" placeholder="Opsional">
+          </div>
+          <div class="field">
+            <label for="fDpjp3">DPJP 3 (Rawat Bersama)</label>
+            <input type="text" id="fDpjp3" list="dpjpList" placeholder="Opsional">
+          </div>
+          <datalist id="dpjpList"></datalist>
+          <div class="field">
+            <label for="fPerawatPj">Perawat Penanggung Jawab</label>
+            <input type="text" id="fPerawatPj" list="nurseList" placeholder="Pilih perawat PJ">
+            <datalist id="nurseList"></datalist>
+          </div>
+          <div class="field">
+            <label for="fStatusIngatkan">Status Ingatkan</label>
+            <select id="fStatusIngatkan">
+              <option value="Belum Perlu">Belum Perlu</option>
+              <option value="Belum Diingatkan">Belum Diingatkan</option>
+              <option value="Sudah Diingatkan (Pagi)">Sudah Diingatkan (Pagi)</option>
+              <option value="Sudah Diingatkan (WA)">Sudah Diingatkan (WA)</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label for="fRencana">Rencana Tindak Lanjut Medis / Rencana Pulang</label>
+            <textarea id="fRencana" rows="2" placeholder="Contoh: ACC Pulang / Lanjut Rawat: menunggu hasil lab..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger-outline" id="btnClearBed">Kosongkan Bed</button>
+        <div class="modal-foot-right">
+          <button type="button" class="btn btn-secondary" id="btnCancelModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSavePatient">Simpan Perubahan</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL PREVIEW & KIRIM WHATSAPP -->
+  <dialog class="modal" id="waModal" aria-labelledby="waModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="waModalTitle">Kirim Pengingat WhatsApp</h3>
+        <button type="button" class="icon-close" id="btnCloseWaModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="waModalBody"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL TAMBAH MASTER DATA -->
+  <dialog class="modal" id="masterModal" aria-labelledby="masterModalTitle">
+    <form method="dialog" class="modal-box" id="masterForm">
+      <div class="modal-head">
+        <h3 id="masterModalTitle">Tambah Master Data</h3>
+        <button type="button" class="icon-close" id="btnCloseMasterModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="mType">
+        <div class="form-grid" id="masterFormFields"></div>
+      </div>
+      <div class="modal-foot">
+        <span></span>
+        <div class="modal-foot-right">
+          <button type="button" class="btn btn-secondary" id="btnCancelMasterModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan ke Master</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL PANDUAN LENGKAP SOP -->
+  <dialog class="modal modal-wide" id="guideModal" aria-labelledby="guideModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="guideModalTitle">Buku Panduan Resmi · SOP Aplikasi CAKAP LOS RSMH</h3>
+        <button type="button" class="icon-close" id="btnCloseGuideModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body guide-body">
+        <div class="guide-banner">
+          <strong>CAKAP LOS</strong> — <em>Cerdas • Akurat • Koordinasi Aktif • Pemantauan Length of Stay</em><br>
+          <span class="muted small-note">Gedung Rawat Inap 1B - Kris Lantai 5A, RSUP Dr. Mohammad Hoesin (RSMH) Palembang</span>
+        </div>
+
+        <h4>Bab 1 · Arsitektur 6 Tab (Single Source of Truth)</h4>
+        <ul class="guide-list">
+          <li><strong>1. Nurse Station Display:</strong> Pusat input pasien aktif s.d. 40 bed, perhitungan hari rawat otomatis (WIB), status warna SL (Hijau, Kuning, Merah), serta tombol WhatsApp DPJP 1–3 &amp; Perawat PJ.</li>
+          <li><strong>2. Master SL, DPJP &amp; Perawat PJ:</strong> Direktori Master Diagnosis INA-CBG, hingga 500 dokter DPJP, dan Perawat PJ lengkap dengan nomor WA aktif.</li>
+          <li><strong>3. Rekap Pasien per DPJP:</strong> Rekap beban pasien per dokter (DPJP Utama &amp; Rawat Bersama) beserta status LOS-nya.</li>
+          <li><strong>4. Rekap Pasien per Kamar:</strong> Peta okupansi seluruh kamar/bed (1.1 – 8.4). Klik kartu bed untuk langsung melihat atau mengedit pasien.</li>
+          <li><strong>5. Pemantau TTV per Kamar:</strong> Input Tanda-Tanda Vital (TD, HR, RR, Suhu, SpO2, BSS) untuk 3 shift (Pagi, Siang, Malam) yang tersimpan langsung ke Spreadsheet.</li>
+          <li><strong>6. Handover Pasien per Shift:</strong> Ringkasan operan pasien aktif dikelompokkan berdasarkan Perawat Penanggung Jawab.</li>
+        </ul>
+
+        <h4>Bab 2 · Langkah Operasional Harian (Tab 1)</h4>
+        <ol class="guide-list">
+          <li>Klik <strong>+ Input Pasien Baru</strong> (atau tombol <strong>Edit</strong> pada bed yang sudah terisi).</li>
+          <li>Isi <strong>Kamar &amp; Bed</strong>, <strong>Tgl Masuk (MRS)</strong>, <strong>Nama Pasien</strong>, serta <strong>No. RM &amp; No. Registrasi</strong>.</li>
+          <li>Pilih/ketik <strong>Diagnosis Utama / Kode INA-CBG</strong> — angka <em>Target SL BPJS</em> otomatis terisi dari Master. Pilih juga <strong>Kategori SL</strong> (<code>SL 1: 3-5 Hr</code>, <code>SL 2: 7 Hr</code>, atau <code>SL 3: 10 Hr</code>).</li>
+          <li>Pilih <strong>DPJP 1 (Utama)</strong>, serta <strong>DPJP 2 &amp; 3</strong> jika ada rawat bersama, lalu pilih <strong>Perawat PJ</strong>.</li>
+          <li><strong>Pantau Warna Status LOS:</strong>
+            <span class="status-pill status-green">Hijau</span> Aman (di bawah batas SL),
+            <span class="status-pill status-amber">Kuning</span> Batas SL (H-1 / hari target),
+            <span class="status-pill status-red">Merah</span> Overstay (lewat target SL).
+          </li>
+          <li>Klik <strong>Kirim WA</strong> untuk membuka preview pesan otomatis (salam pagi/siang/sore/malam otomatis sesuai jam WIB) lalu kirim langsung ke WhatsApp DPJP atau Perawat PJ, dan perbarui dropdown <strong>Status Ingatkan</strong>.</li>
+          <li>Saat pasien pulang, buka <strong>Edit → Kosongkan Bed</strong> agar bed kembali siap pakai.</li>
+        </ol>
+
+        <h4>Bab 3 · Jika Nama DPJP / No. HP Belum Ada di Master</h4>
+        <ol class="guide-list">
+          <li>Buka Tab <strong>2. Master SL, DPJP &amp; Perawat PJ</strong>.</li>
+          <li>Klik <strong>+ Tambah DPJP</strong> (atau ikon pensil untuk mengedit No. WA yang kosong/salah).</li>
+          <li>Masukkan nama lengkap beserta gelar dan nomor WhatsApp format awalan <strong><code>628...</code></strong> (tanpa tanda <code>+</code> atau spasi, contoh: <code>6281234567890</code>).</li>
+          <li>Klik simpan — nama dokter langsung tersedia di dropdown Tab 1, tombol WhatsApp langsung aktif, dan data otomatis tersinkron ke Google Sheets.</li>
+        </ol>
+
+        <h4>Sinkronisasi Paralel Web ↔ Google Sheets</h4>
+        <p class="muted" style="margin:0">Aplikasi web ini terhubung 2 arah secara langsung ke Google Spreadsheet. Data otomatis disinkronkan setiap 60 detik, atau klik pill status hijau di pojok kanan atas kapan saja untuk menarik data terbaru.</p>
+      </div>
+      <div class="modal-foot">
+        <span class="muted small-note">Inovator: Yunita Ika Sari, S.Kep., Ners · Dian Agustiani, S.Kep., Ners · Etika Rahmawati, S.Kep., Ners</span>
+        <button type="button" class="btn btn-primary" id="btnOkGuideModal">Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=15"></script>
+</body>
+</html>

@@ -1,0 +1,2479 @@
+{
+  "title": "CAKAP LOS LANTAI 5A — RSMH",
+  "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1DlcMRJDbMwsmitefYauBsafygrZ85-65GiOtQAj8Dis/edit",
+  "templates": {
+    "dpjp": "[SALAM] Yth. *[DOKTER]*. Lapor pasien BPJS *[PASIEN]* di *[KAMAR]* ([DIAGNOSIS]) memasuki *hari rawat ke-[HARI]* dari batas SL *[TARGET] hari*. Mohon evaluasi klinis & konfirmasi rencana ACC pulang atau justifikasi lanjut rawat saat visite di 1B Kris Lt 5A RSMH. Terima kasih. *(CAKAP LOS RSMH)*",
+    "perawat": "[SALAM] *[PERAWAT]* (Perawat PJ). 🔔 *REMINDER LOS ([SL]):* Pasien *[PASIEN]* di *[KAMAR]* ([DIAGNOSIS]) memasuki *hari rawat ke-[H]*. Mohon koordinasi dengan tim DPJP (*[DOKTER]*) terkait tindak lanjut LOS & kelengkapan berkas pulang (Resume, SEP, Penunjang, Obat). Terima kasih. *(CAKAP LOS RSMH)*"
+  },
+  "patients": [
+    {
+      "slotIndex": 0,
+      "baseRow": 7,
+      "bed": "1.1",
+      "nama": "IDI BIN MUSTAFA",
+      "noRm": "0001435977",
+      "noReg": "202611280423",
+      "diagnosis": "Dispneu ec efusi pleura susp metastasis paru squamous cell carcinoma + post kemo + post radio",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Nurqodir, Sp. B (K) ONK",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Ayu Sevtianingrum",
+      "tglMasuk": "28-11-2026",
+      "hariRawat": 8,
+      "targetSl": 5,
+      "statusLos": "🔴 MERAH (Overstay +3 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": "Perawatan intensif neuro-vaskular & kontrol metabolik / Rencana Rehab"
+    },
+    {
+      "slotIndex": 1,
+      "baseRow": 10,
+      "bed": "1.2",
+      "nama": "ISMAIL BIN JAMAN",
+      "noRm": "1000070118",
+      "noReg": "202612020088",
+      "diagnosis": "Pro. Debridement + Wound Exploration + Wound Repair + external fixation With Delta Frame At Emergency Room Theatre",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Farindra Ridhalhi, Sp. OT. Subsp. OTB(K)",
+      "dpjp2": "dr. Novadian, Sp. PD, KGH, FINASIM",
+      "dpjp3": "",
+      "perawatPj": "Ayu Sevtianingrum, S.Kep., Ners",
+      "tglMasuk": "02-12-2026",
+      "hariRawat": 4,
+      "targetSl": 7,
+      "statusLos": "🟢 HIJAU (Aman, sisa 3 hr)",
+      "statusIngatkan": "Sudah Diingatkan (Pagi)",
+      "rencana": "ACC Pulang / Rawat Jalan Kardio & Penyakit Dalam"
+    },
+    {
+      "slotIndex": 2,
+      "baseRow": 13,
+      "bed": "1.3",
+      "nama": "ATHALLAH RAZQA ANDRIO",
+      "noRm": "1000030838",
+      "noReg": "202612041188",
+      "diagnosis": "malunion sch left Humerus + overweight + riwayat asma bronkial\npro. persiapn operasi remove implant",
+      "kategoriSl": "",
+      "dpjp1": "dr. Mochammad Ridho Nur Hidayah, Sp. OT. Subsp. A(K)",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Ria Tri Putri Utami  S.Kep., Ners",
+      "tglMasuk": "04-12-2026",
+      "hariRawat": 2,
+      "targetSl": 10,
+      "statusLos": "🟢 HIJAU (Aman, sisa 8 hr)",
+      "statusIngatkan": "Belum Diingatkan",
+      "rencana": "Lanjut Rawat: Justifikasi Medis CPPT / ICU Support"
+    },
+    {
+      "slotIndex": 3,
+      "baseRow": 16,
+      "bed": "1.4",
+      "nama": "ZAKUAN BIN SAKRI",
+      "noRm": "0001684585",
+      "noReg": "202612030345",
+      "diagnosis": "Ca Nasofaring metastasis KGB sinistra + anemia (9.8)\nPro. RND colli sinistra sinistra",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Kemas M. Ishak Indra Kusumah, Sp.B.Subsp.Onk.(K)",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Ria Tri Putri Utami  S.Kep., Ners",
+      "tglMasuk": "03-12-2026",
+      "hariRawat": 3,
+      "targetSl": 4,
+      "statusLos": "🟢 HIJAU (Aman, sisa 1 hr)",
+      "statusIngatkan": "Sudah Diingatkan (Pagi)",
+      "rencana": "Lanjut Rawat: Menunggu Jadwal Hemodialisis"
+    },
+    {
+      "slotIndex": 4,
+      "baseRow": 19,
+      "bed": "2.1",
+      "nama": "FIKRI BIN SUKRI (L)",
+      "noRm": "1000070081",
+      "noReg": "202612012895",
+      "diagnosis": "DM tipe II OW UC\npenurunan kesadaran, Quadriparese tipe spastik, Disartria Ec susp SOL intrakranial dd/ CVD\nSusp tumor paru dextra",
+      "kategoriSl": "",
+      "dpjp1": "dr. Andika Okparasta, Sp. S",
+      "dpjp2": "dr. Ratna Maila Dewi, Sp. PD, K-EMD, FINASIM",
+      "dpjp3": "",
+      "perawatPj": "Safrina Santi S.Kep., Ners",
+      "tglMasuk": "04-12-2026",
+      "hariRawat": 2,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 3 hr)",
+      "statusIngatkan": "Belum Diingatkan",
+      "rencana": "Evaluasi ureum-kreatinin post HD & persiapan edukasi pulang"
+    },
+    {
+      "slotIndex": 5,
+      "baseRow": 22,
+      "bed": "2.2",
+      "nama": "JUNAIRI ALWI",
+      "noRm": "1000019886",
+      "noReg": "202611302515",
+      "diagnosis": "ADHF tipe wet and warm\nCAD, HHD fs NYHA III\nDM tipe 2 OWUC\nHipertensi stg I\nAKI stg I",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "Dr. dr. Taufik Indrajaya, Sp. PD, KKV, FINASIM",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Safrina Santi S.Kep., Ners",
+      "tglMasuk": "01-12-2026",
+      "hariRawat": 5,
+      "targetSl": 5,
+      "statusLos": "🟡 KUNING (Batas SL)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 6,
+      "baseRow": 25,
+      "bed": "2.3",
+      "nama": "ERIADI BIN M. HATTA",
+      "noRm": "0001329010",
+      "noReg": "202612020095",
+      "diagnosis": "Dehidrasi derajat sedang ec Low intake\nVomitus profuse (Perbaikan)\nAnemia normokrom normositer ec malignancy\nMDS dengan del (5q) undetected, BCR-ABL (-)\nCML fase kronis",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Mediarty, Sp. PD, KHOM, FINASIM",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "WIWIK JUNIARTI S.Kep., Ners",
+      "tglMasuk": "03-12-2026",
+      "hariRawat": 3,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 2 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 7,
+      "baseRow": 28,
+      "bed": "2.4",
+      "nama": "PAWIT BIN MARTO SENDOYO",
+      "noRm": "1000059522",
+      "noReg": "202611301161",
+      "diagnosis": "ikterus obstruktif e.c sumbatdan distal CBD",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Muhammad Hafidh Komar, Sp. B, KBD",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "WIWIK JUNIARTI S.Kep., Ners",
+      "tglMasuk": "30-12-2026",
+      "hariRawat": 1,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 4 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 8,
+      "baseRow": 31,
+      "bed": "3.1",
+      "nama": "JON KENEDI",
+      "noRm": "1000067687",
+      "noReg": "202611200085",
+      "diagnosis": "Post eksplorasi abses ec multipel abses leher dalam (Submandibula sinistra meluas hingga submentum, buccal, mastikator sinistra, parafaring sinistra, retrofaring)",
+      "kategoriSl": "SL 2 (7 Hr)",
+      "dpjp1": "dr. Nilam Kusuma Anggraeni, Sp.T.H.T.B.K.L",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "AMAR MUSTOPA S.Kep., Ners",
+      "tglMasuk": "20-11-2026",
+      "hariRawat": 16,
+      "targetSl": 7,
+      "statusLos": "🔴 MERAH (Overstay +9 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 9,
+      "baseRow": 34,
+      "bed": "3.2",
+      "nama": "SYA'BANUDIN BIN TARMIDI",
+      "noRm": "0001929120",
+      "noReg": "20261130250",
+      "diagnosis": "Osteomyelitis Right Tibia\nPost ORIF P/S\nwith Soft Tissue Defect",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Hendy, Sp.OT",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "AMAR MUSTOPA S.Kep., Ners",
+      "tglMasuk": "30-11-2026",
+      "hariRawat": 6,
+      "targetSl": 5,
+      "statusLos": "🔴 MERAH (Overstay +1 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 10,
+      "baseRow": 37,
+      "bed": "3.3",
+      "nama": "YUSHON BIN TABRONI",
+      "noRm": "1000065860",
+      "noReg": "202612031414",
+      "diagnosis": "batu ureter kiri post urs litotripsi + batu renal kiri pro rirs kiri + aff stent",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Muhammad Firman, Sp. U",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Vicha S.Kep., Ners",
+      "tglMasuk": "03-12-2026",
+      "hariRawat": 3,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 2 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 11,
+      "baseRow": 40,
+      "bed": "3.4",
+      "nama": "HAPAZI BIN MARZUKI",
+      "noRm": "1000068530",
+      "noReg": "202612031962",
+      "diagnosis": "BPH + Retensi Urine Pro TURP",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Ahmad Fathira Fitra, Sp.U, M.Ked. Klin",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Vicha S.Kep., Ners",
+      "tglMasuk": "03-12-2026",
+      "hariRawat": 3,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 2 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 12,
+      "baseRow": 43,
+      "bed": "4.1",
+      "nama": "JUMIRAN",
+      "noRm": "1000060466",
+      "noReg": "202611230198",
+      "diagnosis": "Psoas abscess due to Susp. Spondylitis TB\nEfusi pleura bilateral minimal\nDM Tipe 2 NWUC",
+      "kategoriSl": "SL 2 (7 Hr)",
+      "dpjp1": "dr. Farindra Ridhalhi, Sp. OT. Subsp. OTB(K)",
+      "dpjp2": "dr. Yulianto",
+      "dpjp3": "dr. Sudarto",
+      "perawatPj": "nurlela S.Kep., Ners",
+      "tglMasuk": "26-11-2026",
+      "hariRawat": 10,
+      "targetSl": 7,
+      "statusLos": "🔴 MERAH (Overstay +3 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 13,
+      "baseRow": 46,
+      "bed": "4.2",
+      "nama": "",
+      "noRm": "",
+      "noReg": "",
+      "diagnosis": "",
+      "kategoriSl": "",
+      "dpjp1": "",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "nurlela S.Kep., Ners",
+      "tglMasuk": "",
+      "hariRawat": 0,
+      "targetSl": 5,
+      "statusLos": "",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 14,
+      "baseRow": 49,
+      "bed": "4.3",
+      "nama": "PONO BIN MARTO KALIMO",
+      "noRm": "1000060183",
+      "noReg": "202612011639",
+      "diagnosis": "BCC Regio Nasal Post. Wide eksisi + Tutup defek dengan forehead flap (22/10/2026) + geriatri (METS score >4)\r\nPro separasi flap\r\nstatus fisik ASA II",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Muhammad Tafdhil Tardha, Sp.B.P.R.E.",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Siska S.Kep., Ners",
+      "tglMasuk": "01-12-2026",
+      "hariRawat": 5,
+      "targetSl": 5,
+      "statusLos": "🟡 KUNING (Batas SL)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 15,
+      "baseRow": 52,
+      "bed": "4.4",
+      "nama": "I KETUT SLAMET",
+      "noRm": "1000069970",
+      "noReg": "202612011992",
+      "diagnosis": "Cephalgia kronis ec ICH",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Dwiandi Susilo, Sp. Bs, F-NTB, FINSS",
+      "dpjp2": "dr. Andika Okparasta, Sp. S",
+      "dpjp3": "",
+      "perawatPj": "Siska S.Kep., Ners",
+      "tglMasuk": "01-12-2026",
+      "hariRawat": 5,
+      "targetSl": 5,
+      "statusLos": "🟡 KUNING (Batas SL)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 16,
+      "baseRow": 55,
+      "bed": "5.1",
+      "nama": "SITI SAIDAH",
+      "noRm": "1000040177",
+      "noReg": "202612021945",
+      "diagnosis": "ca mammae dextra pro mrm",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Kemas M. Ishak Indra Kusumah, Sp.B.Subsp.Onk.(K)",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Etika Rahmawati,  S.Kep., Ners",
+      "tglMasuk": "12/2/2026",
+      "hariRawat": 4,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 1 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 17,
+      "baseRow": 58,
+      "bed": "5.2",
+      "nama": "RESIMA BINTI TUPA",
+      "noRm": "1000069554",
+      "noReg": "202611290238",
+      "diagnosis": "Dyspnea ec bula paru dextra + TB selesai pengobatan Pro Torakotomi Eksplorasi Elektif",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Gama  Sp BTKV",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Etika Rahmawati,  S.Kep., Ners",
+      "tglMasuk": "29-11-2026",
+      "hariRawat": 7,
+      "targetSl": 5,
+      "statusLos": "🔴 MERAH (Overstay +2 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 18,
+      "baseRow": 61,
+      "bed": "53",
+      "nama": "PATMAWATI BT ZAINAL (P)",
+      "noRm": "1000037072",
+      "noReg": "202612022510",
+      "diagnosis": "TTG STAGE 1 FIGO SCORE 11",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "Dr. dr. Patiyus Agustiansyah, Sp. OG, Subsp. Onk, MARS",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Yunita Ika Sari, S.Kep., Ners",
+      "tglMasuk": "04-12-2026",
+      "hariRawat": 2,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 3 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 19,
+      "baseRow": 64,
+      "bed": "5.4",
+      "nama": "ALFIAH BINTI SUDIMAN",
+      "noRm": "1000056567",
+      "noReg": "202612031381",
+      "diagnosis": "Nefrolithiasis kanan multipel + severe hidronefrosis. + Nefrolithiasis kiri + Kista ginjal kiri +",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Marta Hendry, Sp. U (K), MARS",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Yunita Ika Sari, S.Kep., Ners",
+      "tglMasuk": "03-12-2026",
+      "hariRawat": 3,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 2 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 20,
+      "baseRow": 67,
+      "bed": "6.1",
+      "nama": "TUTIAH BINTI TARMAJI",
+      "noRm": "1000065053",
+      "noReg": "202612011099",
+      "diagnosis": "tumor tyroid sinistra",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Nurqodir, Sp. B (K) ONK",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "nova  S.Kep., Ner",
+      "tglMasuk": "01-12-2026",
+      "hariRawat": 5,
+      "targetSl": 5,
+      "statusLos": "🟡 KUNING (Batas SL)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 21,
+      "baseRow": 70,
+      "bed": "6.2",
+      "nama": "SAROTUN BINTI SURYADI",
+      "noRm": "0001626250",
+      "noReg": "202612011857",
+      "diagnosis": "DLI + klinis anemia + ICNST grade II Mamma sinistra TxNxM1(tulang) Luminal B post MRM sinistra",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Kemas M. Ishak Indra Kusumah, Sp.B.Subsp.Onk.(K)",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "nova  S.Kep., Ner",
+      "tglMasuk": "01-12-2026",
+      "hariRawat": 5,
+      "targetSl": 5,
+      "statusLos": "🟡 KUNING (Batas SL)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 22,
+      "baseRow": 73,
+      "bed": "6.3",
+      "nama": "YULIANI BINTI WASITO (P)",
+      "noRm": "0001861519",
+      "noReg": "202611252038",
+      "diagnosis": "Post CTR bedah mikro POD 2",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Yunni Diansari, Sp. N. Subsp-Onk (K)",
+      "dpjp2": "dr. Risayogi Wicaksana Asaf Huntal, Sp.B.S",
+      "dpjp3": "",
+      "perawatPj": "Selvia fourwantyS.Kep., Ners",
+      "tglMasuk": "26-11-2026",
+      "hariRawat": 10,
+      "targetSl": 5,
+      "statusLos": "🔴 MERAH (Overstay +5 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 23,
+      "baseRow": 76,
+      "bed": "6.4",
+      "nama": "LIYAH BINTI IYAN",
+      "noRm": "1000063232",
+      "noReg": "202612012404",
+      "diagnosis": "Anemia berat\nCKD G4Ax on HD\nHipertensi Stg I\nDMT2 OWUC",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Novadian, Sp. PD, KGH, FINASIM",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Selvia fourwantyS.Kep., Ners",
+      "tglMasuk": "02-12-2026",
+      "hariRawat": 4,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 1 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 24,
+      "baseRow": 79,
+      "bed": "7.1",
+      "nama": "BETARIA GUSTINA",
+      "noRm": "0001832310",
+      "noReg": "20261129017",
+      "diagnosis": "Periodic Paralysis Hypokalemia Refractor ec susp RTA tipe I (dRTA)\nDiare Akut Dehidrasi Sedang\nNefrolitiasis Dextra post RIRS D + DJ stent\nKatarak Senilis Imatur ODS\nHipertensi Oculi ODS",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Novadian, Sp. PD, KGH, FINASIM",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Rini S.Kep., Ners",
+      "tglMasuk": "11/29/2026",
+      "hariRawat": 7,
+      "targetSl": 5,
+      "statusLos": "🔴 MERAH (Overstay +2 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 25,
+      "baseRow": 82,
+      "bed": "7.2",
+      "nama": "ESI SURYANI (P)",
+      "noRm": "1000070589",
+      "noReg": "202612041318",
+      "diagnosis": "CKD G5AX ec susp nefrosklerosis hipertensi dd/ DKD\nHipertensi stage 2\nDMT2 OWUC\nAnemia hipokrom mikrositer ec susp def besi dd perdarahan\nhyperkalemia (5,6",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Novadian, Sp. PD, KGH, FINASIM",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Rini S.Kep., Ners",
+      "tglMasuk": "02-12-2026",
+      "hariRawat": 4,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 1 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 26,
+      "baseRow": 85,
+      "bed": "7.3",
+      "nama": "ROSDIANA BT MUKMININ",
+      "noRm": "0001117672",
+      "noReg": "202612031715",
+      "diagnosis": "HN Sinistra + URS S + DJ STENT 1 tahun",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Ahmad Fathira Fitra, Sp.U, M.Ked. Klin",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Gina S.Kep., Ners",
+      "tglMasuk": "03-12-2026",
+      "hariRawat": 3,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 2 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 27,
+      "baseRow": 88,
+      "bed": "7.4",
+      "nama": "SUPARNI BINTI ASMA REJA",
+      "noRm": "1000069888",
+      "noReg": "202612020152",
+      "diagnosis": "CA COLON PRO KEMO",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Yenny Dian Andayani, Sp. PD, KHOM, FINASIM",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Gina S.Kep., Ners",
+      "tglMasuk": "02-12-2026",
+      "hariRawat": 4,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 1 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 28,
+      "baseRow": 91,
+      "bed": "8.1",
+      "nama": "ENAH BT JAKIDAN",
+      "noRm": "1000069608",
+      "noReg": "202611300067",
+      "diagnosis": "Abses dinding thoracoabdominal dextra Post Torakotomi Eksplorasi POD 0 (02/12/26)+ HT + DM tipe II",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Bermansyah, Sp.B, Sp.BTKV (K)-VE",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Della S.Kep., Ners",
+      "tglMasuk": "02-12-2026",
+      "hariRawat": 4,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 1 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 29,
+      "baseRow": 94,
+      "bed": "8.2",
+      "nama": "SULASTRI BINTI MAKJAKIR (P)",
+      "noRm": "1000059854",
+      "noReg": "202612040349",
+      "diagnosis": "trombosis vena cava superior + CKD on HD",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "Dr. dr. Kemas Muhammad Dahlan, Sp. B. Subsp. BVE (K)",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Della S.Kep., Ners",
+      "tglMasuk": "04-12-2026",
+      "hariRawat": 2,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 3 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 30,
+      "baseRow": 97,
+      "bed": "8.3",
+      "nama": "NURMIANA",
+      "noRm": "1000068058",
+      "noReg": "202612011067",
+      "diagnosis": "tumor tyroid",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Nurqodir, Sp. B (K) ONK",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Imelda",
+      "tglMasuk": "01-12-2026",
+      "hariRawat": 5,
+      "targetSl": 5,
+      "statusLos": "🟡 KUNING (Batas SL)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    },
+    {
+      "slotIndex": 31,
+      "baseRow": 100,
+      "bed": "8.4",
+      "nama": "RIDA KUSNIAWAT",
+      "noRm": "1000068125",
+      "noReg": "202611230102 /",
+      "diagnosis": "Susp ME Viral",
+      "kategoriSl": "SL 1 (3-5 Hr)",
+      "dpjp1": "dr. Muhammad Hasnawi Haddani, Sp. S (K)",
+      "dpjp2": "",
+      "dpjp3": "",
+      "perawatPj": "Imelda",
+      "tglMasuk": "03-12-2026",
+      "hariRawat": 3,
+      "targetSl": 5,
+      "statusLos": "🟢 HIJAU (Aman, sisa 2 hr)",
+      "statusIngatkan": "Belum Perlu",
+      "rencana": ""
+    }
+  ],
+  "master": {
+    "diagnoses": [
+      {
+        "name": "Stroke Infark Akut (INA-CBG G-4-14)",
+        "sl": 5,
+        "ksm": "KSM Neurologi"
+      },
+      {
+        "name": "Stroke Hemoragik / ICH (INA-CBG G-4-13)",
+        "sl": 7,
+        "ksm": "KSM Neurologi / Bedah Saraf"
+      },
+      {
+        "name": "Post CABG / Bedah Jantung (INA-CBG I-1-10)",
+        "sl": 7,
+        "ksm": "KSM BTKV"
+      },
+      {
+        "name": "STEMI / Angina Pektoris (INA-CBG I-4-12)",
+        "sl": 4,
+        "ksm": "KSM Kardiologi"
+      },
+      {
+        "name": "Gagal Jantung Kongestif / CHF (INA-CBG I-4-10)",
+        "sl": 5,
+        "ksm": "KSM Kardiologi"
+      },
+      {
+        "name": "Pneumonia Berat / ARDS (INA-CBG J-4-16)",
+        "sl": 6,
+        "ksm": "KSM Paru / Anak"
+      },
+      {
+        "name": "Sepsis Berat / Syok Septik (INA-CBG A-4-10)",
+        "sl": 10,
+        "ksm": "KSM Penyakit Dalam / Anak / ICU"
+      },
+      {
+        "name": "Gagal Ginjal Kronis + HD (INA-CBG N-4-10)",
+        "sl": 4,
+        "ksm": "KSM Penyakit Dalam - Ginjal Hipertensi"
+      }
+    ],
+    "slCategories": [
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 2 (7 Hr)",
+      "SL 1 (3-5 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 3 (10 Hr)",
+      "SL 1 (3-5 Hr)"
+    ],
+    "dpjps": [
+      {
+        "name": "dr. Nurqodir, Sp. B (K) ONK",
+        "wa": "6285715939482"
+      },
+      {
+        "name": "dr. Farindra Ridhalhi, Sp. OT. Subsp. OTB(K)",
+        "wa": "6281335480270"
+      },
+      {
+        "name": "dr. Gama  Sp BTKV",
+        "wa": "628127113115"
+      },
+      {
+        "name": "dr. Novadian, Sp. PD, KGH, FINASIM",
+        "wa": "6287795493018"
+      },
+      {
+        "name": "dr. Kemas M. Ishak Indra Kusumah, Sp.B.Subsp.Onk.(K)",
+        "wa": "628973047290"
+      },
+      {
+        "name": "DR. VIDI",
+        "wa": "628127836030"
+      },
+      {
+        "name": "dr. Mochammad Ridho Nur Hidayah, Sp. OT. Subsp. A(K)",
+        "wa": "6287877242909"
+      },
+      {
+        "name": "dr. Lenny Octavinawaty, Sp. N, FINA",
+        "wa": "6282124496951"
+      },
+      {
+        "name": "Dr. dr. Taufik Indrajaya, Sp. PD, KKV, FINASIM",
+        "wa": "628127801295"
+      },
+      {
+        "name": "dr. Mediarty, Sp. PD, KHOM, FINASIM",
+        "wa": "62816385141"
+      },
+      {
+        "name": "dr. Muhammad Hafidh Komar, Sp. B, KBD",
+        "wa": "628117107900"
+      },
+      {
+        "name": "dr. Andika Okparasta, Sp. S",
+        "wa": "6281271196332"
+      },
+      {
+        "name": "dr. Ratna Maila Dewi, Sp. PD, K-EMD, FINASIM",
+        "wa": "6285384739954"
+      },
+      {
+        "name": "dr. Nilam Kusuma Anggraeni, Sp.T.H.T.B.K.L",
+        "wa": "6281287415783"
+      },
+      {
+        "name": "dr. Hendy, Sp.OT",
+        "wa": "6281281112210"
+      },
+      {
+        "name": "dr. Muhammad Tafdhil Tardha, Sp.B.P.R.E.",
+        "wa": "6285267446252"
+      },
+      {
+        "name": "dr. Muhammad Firman, Sp. U",
+        "wa": "6281373459559"
+      },
+      {
+        "name": "dr. Ahmad Fathira Fitra, Sp.U, M.Ked. Klin",
+        "wa": "6282176663008"
+      },
+      {
+        "name": "dr. Yulianto",
+        "wa": "628127807234"
+      },
+      {
+        "name": "dr. Sudarto",
+        "wa": "6281271133995"
+      },
+      {
+        "name": "dr. Indra Hakim Nasution, Sp.B.T.K.V, Subsp. V. E. (K)",
+        "wa": "6285268421191"
+      },
+      {
+        "name": "dr. Dwiandi Susilo, Sp. Bs, F-NTB, FINSS",
+        "wa": "6281322979733"
+      },
+      {
+        "name": "dr. Marta Hendry, Sp. U (K), MARS",
+        "wa": "628126566969"
+      },
+      {
+        "name": "Dr. dr. Patiyus Agustiansyah, Sp. OG, Subsp. Onk, MARS",
+        "wa": "628127164764"
+      },
+      {
+        "name": "dr. Yunni Diansari, Sp. N. Subsp-Onk (K)",
+        "wa": "628127382032"
+      },
+      {
+        "name": "dr. Risayogi Wicaksana Asaf Huntal, Sp.B.S",
+        "wa": "62811141534"
+      },
+      {
+        "name": "dr. Yenny Dian Andayani, Sp. PD, KHOM, FINASIM",
+        "wa": "6281284205262"
+      },
+      {
+        "name": "dr. Bermansyah, Sp.B, Sp.BTKV (K)-VE",
+        "wa": "6281368601137"
+      },
+      {
+        "name": "dr. Surya Darma, SpPD, K-R. FINASIM",
+        "wa": "6281369309694"
+      },
+      {
+        "name": "dr. Muhammad Hasnawi Haddani, Sp. S (K)",
+        "wa": "628117870112"
+      },
+      {
+        "name": "Dr. dr. Kemas Muhammad Dahlan, Sp. B. Subsp. BVE (K)",
+        "wa": "6285382730514"
+      },
+      {
+        "name": "Dr. dr. Patiyus Agustiansyah, Sp. OG, Subsp. Onk, MARS",
+        "wa": "628127164764"
+      },
+      {
+        "name": "Dr. dr. Kemas Muhammad Dahlan, Sp. B. Subsp. BVE (K)",
+        "wa": "6285382730514"
+      }
+    ],
+    "nurses": [
+      {
+        "name": "Yunita Ika Sari, S.Kep., Ners",
+        "wa": "6282371018019"
+      },
+      {
+        "name": "Etika Rahmawati,  S.Kep., Ners",
+        "wa": "6281373722769"
+      },
+      {
+        "name": "Ayu Sevtianingrum, S.Kep., Ners",
+        "wa": "6281369553694"
+      },
+      {
+        "name": "Ria Tri Putri Utami  S.Kep., Ners",
+        "wa": "62895605575322"
+      },
+      {
+        "name": "Safrina Santi S.Kep., Ners",
+        "wa": "6285367778383"
+      },
+      {
+        "name": "WIWIK JUNIARTI S.Kep., Ners",
+        "wa": "6283834825637"
+      },
+      {
+        "name": "AMAR MUSTOPA S.Kep., Ners",
+        "wa": "6285788871700"
+      },
+      {
+        "name": "Vickha Septiany, S.Kep., Ners",
+        "wa": "6289530935169"
+      },
+      {
+        "name": "nurlela S.Kep., Ners",
+        "wa": "6282247409966"
+      },
+      {
+        "name": "Siska S.Kep., Ners",
+        "wa": "6281260256532"
+      },
+      {
+        "name": "nova  S.Kep., Ner",
+        "wa": "6281373730632"
+      },
+      {
+        "name": "Selvia fourwantyS.Kep., Ners",
+        "wa": "6288267143155"
+      },
+      {
+        "name": "Rini S.Kep., Ners",
+        "wa": "6282310105362"
+      },
+      {
+        "name": "Gina S.Kep., Ners",
+        "wa": "6282246222727"
+      },
+      {
+        "name": "Della S.Kep., Ners",
+        "wa": "6282176348252"
+      },
+      {
+        "name": "Imelda",
+        "wa": "6283844819377"
+      }
+    ]
+  },
+  "ttv": [
+    {
+      "rowNum": 8,
+      "no": "1",
+      "bed": "1.1",
+      "nama": "IDI BIN MUSTAFA",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 9,
+      "no": "2",
+      "bed": "1.2",
+      "nama": "ISMAIL BIN JAMAN",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 10,
+      "no": "3",
+      "bed": "1.3",
+      "nama": "ATHALLAH RAZQA ANDRIO",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 11,
+      "no": "4",
+      "bed": "1.4",
+      "nama": "ZAKUAN BIN SAKRI",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 12,
+      "no": "5",
+      "bed": "2.1",
+      "nama": "FIKRI BIN SUKRI (L)",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 13,
+      "no": "6",
+      "bed": "2.2",
+      "nama": "JUNAIRI ALWI",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 14,
+      "no": "7",
+      "bed": "2.3",
+      "nama": "ERIADI BIN M. HATTA",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 15,
+      "no": "8",
+      "bed": "2.4",
+      "nama": "PAWIT BIN MARTO SENDOYO",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 16,
+      "no": "9",
+      "bed": "3.1",
+      "nama": "JON KENEDI",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 17,
+      "no": "10",
+      "bed": "3.2",
+      "nama": "SYA'BANUDIN BIN TARMIDI",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 18,
+      "no": "11",
+      "bed": "3.3",
+      "nama": "YUSHON BIN TABRONI",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 19,
+      "no": "12",
+      "bed": "3.4",
+      "nama": "HAPAZI BIN MARZUKI",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 20,
+      "no": "13",
+      "bed": "4.1",
+      "nama": "JUMIRAN",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 21,
+      "no": "14",
+      "bed": "4.2",
+      "nama": "🟢 [Bed Kosong]",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 22,
+      "no": "15",
+      "bed": "4.3",
+      "nama": "PONO BIN MARTO KALIMO",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 23,
+      "no": "16",
+      "bed": "4.4",
+      "nama": "I KETUT SLAMET",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 24,
+      "no": "17",
+      "bed": "5.1",
+      "nama": "SITI SAIDAH",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 25,
+      "no": "18",
+      "bed": "5.2",
+      "nama": "RESIMA BINTI TUPA",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 26,
+      "no": "19",
+      "bed": "53",
+      "nama": "PATMAWATI BT ZAINAL (P)",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 27,
+      "no": "20",
+      "bed": "5.4",
+      "nama": "ALFIAH BINTI SUDIMAN",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 28,
+      "no": "21",
+      "bed": "6.1",
+      "nama": "TUTIAH BINTI TARMAJI",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 29,
+      "no": "22",
+      "bed": "6.2",
+      "nama": "SAROTUN BINTI SURYADI",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 30,
+      "no": "23",
+      "bed": "6.3",
+      "nama": "YULIANI BINTI WASITO (P)",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 31,
+      "no": "24",
+      "bed": "6.4",
+      "nama": "LIYAH BINTI IYAN",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 32,
+      "no": "25",
+      "bed": "7.1",
+      "nama": "BETARIA GUSTINA",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 33,
+      "no": "26",
+      "bed": "7.2",
+      "nama": "ESI SURYANI (P)",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 34,
+      "no": "27",
+      "bed": "7.3",
+      "nama": "ROSDIANA BT MUKMININ",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 35,
+      "no": "28",
+      "bed": "7.4",
+      "nama": "SUPARNI BINTI ASMA REJA",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 36,
+      "no": "29",
+      "bed": "8.1",
+      "nama": "ENAH BT JAKIDAN",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 37,
+      "no": "30",
+      "bed": "8.2",
+      "nama": "SULASTRI BINTI MAKJAKIR (P)",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 38,
+      "no": "31",
+      "bed": "8.3",
+      "nama": "NURMIANA",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 39,
+      "no": "32",
+      "bed": "8.4",
+      "nama": "RIDA KUSNIAWAT",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 40,
+      "no": "33",
+      "bed": "",
+      "nama": "🟢 [Bed Kosong]",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 41,
+      "no": "34",
+      "bed": "",
+      "nama": "🟢 [Bed Kosong]",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 42,
+      "no": "35",
+      "bed": "",
+      "nama": "🟢 [Bed Kosong]",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 43,
+      "no": "36",
+      "bed": "",
+      "nama": "🟢 [Bed Kosong]",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 44,
+      "no": "37",
+      "bed": "",
+      "nama": "🟢 [Bed Kosong]",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 45,
+      "no": "38",
+      "bed": "",
+      "nama": "🟢 [Bed Kosong]",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 46,
+      "no": "39",
+      "bed": "",
+      "nama": "🟢 [Bed Kosong]",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    },
+    {
+      "rowNum": 47,
+      "no": "40",
+      "bed": "",
+      "nama": "🟢 [Bed Kosong]",
+      "pagi": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "siang": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      },
+      "malam": {
+        "td": "",
+        "hr": "",
+        "rr": "",
+        "suhu": "",
+        "spo2": "",
+        "bss": ""
+      }
+    }
+  ]
+}
