@@ -685,7 +685,6 @@ function renderHandover() {
           <td class="num">${active ? `<span class="sl-tag">${escHtml(mrsLabel)}</span>` : "-"}</td>
           <td class="num">${active ? `<span class="status-pill ${p.statusInfo.cls}">${p.hariRawat} hr</span>` : "-"}</td>
           <td style="font-size:12px">${active ? escHtml(dpjpCombined || "-") : "-"}</td>
-          <td class="diag-text">${active ? escHtml(p.diagnosis || "-") : "-"}</td>
           <td>
             ${active
               ? `<textarea class="operan-input" rows="3" placeholder="Tulis catatan operan shift..." oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="saveOperan('${bedCodeDot}', this.value)">${escHtml(operanVal)}</textarea>`
@@ -711,7 +710,6 @@ function renderHandover() {
                 <th class="num">MRS</th>
                 <th class="num">KET (HR)</th>
                 <th>DPJP</th>
-                <th>DIAGNOSA</th>
                 <th>OPERAN</th>
               </tr>
             </thead>
@@ -745,12 +743,11 @@ function renderHandover() {
             ${bedNum === 1 ? `<td class="kamar-cell" rowspan="4">${kamar}</td>` : ""}
             <td class="c">${bedNum}</td>
             <td>${active ? `<strong>${escHtml(p.nama)}</strong>` : ""}</td>
-            <td style="font-family:var(--font-mono);font-size:0.95em">${active ? escHtml(`${p.noRm || ""}${p.noReg ? ` / ${p.noReg}` : ""}`) : ""}</td>
+            <td class="c" style="font-family:var(--font-mono);font-size:0.95em">${active ? escHtml(`${p.noRm || ""}${p.noReg ? ` / ${p.noReg}` : ""}`) : ""}</td>
             <td class="c">${active ? escHtml(mrsLabel) : ""}</td>
             <td class="c">${active ? escHtml(String(p.hariRawat)) : ""}</td>
             <td>${active ? escHtml(dpjpCombined) : ""}</td>
-            <td>${active ? escHtml(p.diagnosis || "") : ""}</td>
-            <td>${active ? escHtml(operanVal) : ""}</td>
+            <td><div class="print-operan-space">${active ? escHtml(operanVal) : ""}</div></td>
           </tr>
         `);
       }
@@ -759,15 +756,14 @@ function renderHandover() {
       <h1 class="print-title">HANDOVER PASIEN RANAP 1B 05 A — ${dateLabel}</h1>
       <table class="print-table">
         <colgroup>
-          <col style="width:3%">
-          <col style="width:2.5%">
-          <col style="width:13%">
-          <col style="width:12%">
-          <col style="width:4%">
           <col style="width:3.5%">
-          <col style="width:16%">
-          <col style="width:26%">
-          <col style="width:20%">
+          <col style="width:3%">
+          <col style="width:14%">
+          <col style="width:13%">
+          <col style="width:4.5%">
+          <col style="width:4%">
+          <col style="width:18%">
+          <col style="width:40%">
         </colgroup>
         <thead>
           <tr>
@@ -777,7 +773,6 @@ function renderHandover() {
             <th>MRS</th>
             <th>KET</th>
             <th>DPJP</th>
-            <th>DIAGNOSA</th>
             <th>OPERAN</th>
           </tr>
         </thead>
@@ -1327,10 +1322,10 @@ document.addEventListener("DOMContentLoaded", () => {
       printEl.style.cssText = `display:block;position:fixed;left:-99999px;top:0;width:${printableW}px;background:#fff;`;
       const tbl = printEl.querySelector(".print-table");
       if (tbl) {
-        for (let fs = 10.0; fs >= 4.5; fs -= 0.2) {
+        for (let fs = 9.5; fs >= 4.5; fs -= 0.2) {
           chosenFont = Number(fs.toFixed(2));
-          chosenPad = fs >= 7.0 ? "4px 4px" : fs >= 5.8 ? "3px 3.5px" : "2px 3px";
-          chosenLine = fs >= 6.2 ? "1.25" : "1.18";
+          chosenPad = fs >= 8.0 ? "7px 4px" : fs >= 6.8 ? "5.5px 4px" : fs >= 5.8 ? "4px 3.5px" : "2.5px 3px";
+          chosenLine = fs >= 6.2 ? "1.28" : "1.18";
           tbl.style.fontSize = `${chosenFont}pt`;
           tbl.style.lineHeight = chosenLine;
           tbl.querySelectorAll("th, td").forEach((c) => { c.style.padding = chosenPad; });

@@ -781,6 +781,10 @@ input:focus, select:focus, textarea:focus {
     print-color-adjust: exact;
   }
   .print-table td.c { text-align: center; vertical-align: middle; }
+  .print-operan-space {
+    min-height: 2.3em;
+    padding-bottom: 0.9em;
+  }
   .print-table td.kamar-cell {
     text-align: center;
     vertical-align: middle;
