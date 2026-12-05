@@ -698,22 +698,63 @@ input:focus, select:focus, textarea:focus {
   resize: vertical;
 }
 
+.print-dropdown {
+  position: relative;
+  display: inline-block;
+}
+.print-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 210px;
+  background: var(--p-card);
+  border: 1px solid var(--p-border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  padding: 6px;
+  z-index: 40;
+}
+.print-menu[hidden] { display: none; }
+.print-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: var(--p-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+}
+.print-menu-item:hover {
+  background: var(--p-surface);
+  color: var(--p-ink);
+}
+.print-menu-item svg {
+  color: var(--p-ink);
+  flex-shrink: 0;
+}
+
 .print-only-sheet { display: none; }
 
 @media print {
-  @page { size: A4 landscape; margin: 10mm; }
-  body { background: #ffffff !important; color: #000000 !important; font-size: 9pt; }
+  html, body { background: #ffffff !important; color: #000000 !important; font-size: 7pt; margin: 0 !important; padding: 0 !important; }
   .wrap { max-width: 100% !important; padding: 0 !important; }
   .main-wrap { padding: 0 !important; }
-  .topbar, .kpi-grid, .tabs-bar, .toolbar, .toast, .handover-rooms-list { display: none !important; }
+  .topbar, .kpi-grid, .tabs-bar, .toolbar, .toast, .handover-rooms-list, .modal { display: none !important; }
   .tab-panel { display: none !important; }
   #panel-handover { display: block !important; }
   .print-only-sheet { display: block !important; }
   .print-title {
-    font-size: 12pt;
+    font-size: 10.5pt;
     font-weight: 700;
     text-align: center;
-    margin: 0 0 8px;
+    margin: 0 0 4px;
     color: #000000;
     text-transform: uppercase;
   }
@@ -721,12 +762,12 @@ input:focus, select:focus, textarea:focus {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
-    font-size: 8.5pt;
-    line-height: 1.3;
+    font-size: 7pt;
+    line-height: 1.18;
   }
   .print-table th, .print-table td {
     border: 1px solid #334155;
-    padding: 4px 5px;
+    padding: 2px 4px;
     vertical-align: top;
     word-wrap: break-word;
     overflow-wrap: break-word;
@@ -748,7 +789,6 @@ input:focus, select:focus, textarea:focus {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .print-table tr { break-inside: avoid; }
 }
 
 .info-split-grid {

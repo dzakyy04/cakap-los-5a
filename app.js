@@ -1312,10 +1312,42 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btnCloseGuideModal")?.addEventListener("click", () => document.getElementById("guideModal").close());
   document.getElementById("btnOkGuideModal")?.addEventListener("click", () => document.getElementById("guideModal").close());
 
-  document.getElementById("btnPrintHandover")?.addEventListener("click", () => {
+  function triggerHandoverPrint(orientation) {
+    const styleEl = document.getElementById("printPageStyle");
+    if (styleEl) {
+      const zoomVal = orientation === "landscape" ? "0.78" : "0.9";
+      styleEl.textContent = `@media print { @page { size: A4 ${orientation}; margin: 6mm; } .print-only-sheet { zoom: ${zoomVal}; } }`;
+    }
+    const menu = document.getElementById("printMenu");
+    const btn = document.getElementById("btnPrintDropdown");
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
     renderHandover();
     window.print();
+  }
+
+  document.getElementById("btnPrintDropdown")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const menu = document.getElementById("printMenu");
+    const btn = document.getElementById("btnPrintDropdown");
+    if (!menu || !btn) return;
+    const isHidden = menu.hidden;
+    menu.hidden = !isHidden;
+    btn.setAttribute("aria-expanded", String(isHidden));
   });
+
+  document.addEventListener("click", (e) => {
+    const dd = document.getElementById("printDropdown");
+    const menu = document.getElementById("printMenu");
+    const btn = document.getElementById("btnPrintDropdown");
+    if (dd && menu && !menu.hidden && !dd.contains(e.target)) {
+      menu.hidden = true;
+      btn?.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.getElementById("btnPrintPortrait")?.addEventListener("click", () => triggerHandoverPrint("portrait"));
+  document.getElementById("btnPrintLandscape")?.addEventListener("click", () => triggerHandoverPrint("landscape"));
   document.getElementById("btnCopyHandover")?.addEventListener("click", async () => {
     const operanMap = JSON.parse(localStorage.getItem("cakap_los_operan") || "{}");
     const lines = [document.getElementById("handoverTitle").textContent, ""];
