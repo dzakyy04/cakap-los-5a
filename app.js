@@ -264,16 +264,28 @@ function populateFilterDropdowns() {
     Array.from(set).sort().map((d) => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join("");
   if (Array.from(set).includes(current)) dpjpSel.value = current;
 
-  // Datalists for Modal
-  document.getElementById("diagList").innerHTML = (state.data.master.diagnoses || [])
-    .map((d) => `<option value="${escHtml(d.name)}">SL ${d.sl} hr · ${escHtml(d.ksm)}</option>`)
+  // Select options for Diagnosis, DPJP, and Perawat PJ
+  const diagSel = document.getElementById("fDiagnosisSelect");
+  if (diagSel) {
+    diagSel.innerHTML = `<option value="">-- Pilih dari Master Diagnosis (Opsional) --</option>` +
+      (state.data.master.diagnoses || [])
+        .map((d) => `<option value="${escHtml(d.name)}">${escHtml(d.name)} (SL ${d.sl} hr)</option>`)
+        .join("");
+  }
+
+  const dpjpOpts = (state.data.master.dpjps || [])
+    .map((d) => `<option value="${escHtml(d.name)}">${escHtml(d.name)}</option>`)
     .join("");
-  document.getElementById("dpjpList").innerHTML = (state.data.master.dpjps || [])
-    .map((d) => `<option value="${escHtml(d.name)}"></option>`)
+  ["fDpjp1", "fDpjp2", "fDpjp3"].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = `<option value="">${i === 0 ? "-- Pilih DPJP Utama --" : "-- Tidak Ada / Opsional --"}</option>${dpjpOpts}`;
+  });
+
+  const nurseOpts = (state.data.master.nurses || [])
+    .map((n) => `<option value="${escHtml(n.name)}">${escHtml(n.name)}</option>`)
     .join("");
-  document.getElementById("nurseList").innerHTML = (state.data.master.nurses || [])
-    .map((n) => `<option value="${escHtml(n.name)}"></option>`)
-    .join("");
+  const nurseEl = document.getElementById("fPerawatPj");
+  if (nurseEl) nurseEl.innerHTML = `<option value="">-- Pilih Perawat PJ --</option>${nurseOpts}`;
 }
 
 function renderPagination(containerId, totalItems, pageObj, onRefresh) {
@@ -900,12 +912,32 @@ window.openPatientModal = function (slotIndex) {
   document.getElementById("fNoRm").value = p.noRm || "";
   document.getElementById("fNoReg").value = p.noReg || "";
   document.getElementById("fDiagnosis").value = p.diagnosis || "";
+  const diagSel = document.getElementById("fDiagnosisSelect");
+  if (diagSel) {
+    const matchDiag = (state.data.master.diagnoses || []).find(
+      (d) => d.name.trim().toLowerCase() === (p.diagnosis || "").trim().toLowerCase()
+    );
+    diagSel.value = matchDiag ? matchDiag.name : "";
+  }
   document.getElementById("fKategoriSl").value = p.kategoriSl || "SL 1 (3-5 Hr)";
   document.getElementById("fTargetSl").value = p.targetSl || 5;
-  document.getElementById("fDpjp1").value = p.dpjp1 || "";
-  document.getElementById("fDpjp2").value = p.dpjp2 || "";
-  document.getElementById("fDpjp3").value = p.dpjp3 || "";
-  document.getElementById("fPerawatPj").value = p.perawatPj || "";
+  function setSelectWithFallback(id, val) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const clean = (val || "").trim();
+    if (clean && !Array.from(el.options).some((o) => o.value === clean)) {
+      const opt = document.createElement("option");
+      opt.value = clean;
+      opt.textContent = clean;
+      el.appendChild(opt);
+    }
+    el.value = clean;
+  }
+
+  setSelectWithFallback("fDpjp1", p.dpjp1);
+  setSelectWithFallback("fDpjp2", p.dpjp2);
+  setSelectWithFallback("fDpjp3", p.dpjp3);
+  setSelectWithFallback("fPerawatPj", p.perawatPj);
   document.getElementById("fStatusIngatkan").value = p.statusIngatkan || "Belum Perlu";
   document.getElementById("fRencana").value = p.rencana || "";
   document.getElementById("btnClearBed").style.display = isBedActive(p) ? "inline-flex" : "none";
@@ -1103,10 +1135,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Auto-fill Target SL when selecting Diagnosis from Master
-  document.getElementById("fDiagnosis").addEventListener("change", (e) => {
-    const val = e.target.value.trim().toLowerCase();
-    const match = (state.data.master.diagnoses || []).find((d) => d.name.toLowerCase() === val);
+  // Auto-fill Diagnosis & Target SL when selecting from Master Diagnosis dropdown
+  document.getElementById("fDiagnosisSelect")?.addEventListener("change", (e) => {
+    const val = e.target.value;
+    if (!val) return;
+    document.getElementById("fDiagnosis").value = val;
+    const match = (state.data.master.diagnoses || []).find((d) => d.name === val);
     if (match) document.getElementById("fTargetSl").value = match.sl;
   });
 

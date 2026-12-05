@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
@@ -454,9 +454,9 @@
             <input type="text" id="fNoReg" placeholder="202612050001">
           </div>
           <div class="field span-2">
-            <label for="fDiagnosis">Diagnosis Utama / Kode INA-CBG</label>
-            <input type="text" id="fDiagnosis" list="diagList" placeholder="Ketik atau pilih diagnosis">
-            <datalist id="diagList"></datalist>
+            <label for="fDiagnosisSelect">Diagnosis Utama / Kode INA-CBG</label>
+            <select id="fDiagnosisSelect" aria-label="Pilih dari Master Diagnosis"></select>
+            <textarea id="fDiagnosis" rows="3" placeholder="Atau ketik / tempel diagnosis klinis pasien di sini..."></textarea>
           </div>
           <div class="field">
             <label for="fKategoriSl">Kategori SL</label>
@@ -472,21 +472,19 @@
           </div>
           <div class="field span-2">
             <label for="fDpjp1">DPJP 1 (Utama)</label>
-            <input type="text" id="fDpjp1" list="dpjpList" placeholder="Pilih dokter DPJP utama">
+            <select id="fDpjp1"></select>
           </div>
           <div class="field">
             <label for="fDpjp2">DPJP 2 (Rawat Bersama)</label>
-            <input type="text" id="fDpjp2" list="dpjpList" placeholder="Opsional">
+            <select id="fDpjp2"></select>
           </div>
           <div class="field">
             <label for="fDpjp3">DPJP 3 (Rawat Bersama)</label>
-            <input type="text" id="fDpjp3" list="dpjpList" placeholder="Opsional">
+            <select id="fDpjp3"></select>
           </div>
-          <datalist id="dpjpList"></datalist>
           <div class="field">
             <label for="fPerawatPj">Perawat Penanggung Jawab</label>
-            <input type="text" id="fPerawatPj" list="nurseList" placeholder="Pilih perawat PJ">
-            <datalist id="nurseList"></datalist>
+            <select id="fPerawatPj"></select>
           </div>
           <div class="field">
             <label for="fStatusIngatkan">Status Ingatkan</label>
@@ -603,6 +601,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=19"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>
