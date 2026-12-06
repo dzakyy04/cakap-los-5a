@@ -346,7 +346,7 @@ html, body {
   flex: 1;
 }
 
-.search-box input, select, input[type="text"], input[type="date"], input[type="number"], input[type="url"], textarea {
+.search-box input, select, input[type="search"], input[type="text"], input[type="date"], input[type="number"], input[type="url"], textarea {
   min-height: 40px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
@@ -543,20 +543,64 @@ input:focus, select:focus, textarea:focus {
 /* Rekap DPJP Grid */
 .dpjp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 14px;
 }
 .dpjp-card {
   background: var(--p-card);
   border: 1px solid var(--p-border);
   border-radius: var(--radius);
-  padding: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   transition: transform 0.15s ease;
 }
 .dpjp-card:hover { transform: translateY(-2px); }
-.dpjp-card-name { font-weight: 600; color: var(--p-ink); font-size: 14px; margin-bottom: 8px; }
-.dpjp-card-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.dpjp-card-patients { font-size: 12px; color: var(--p-text); border-top: 1px solid #edf2f0; padding-top: 8px; }
+.dpjp-card-head {
+  padding: 12px 16px;
+  background: var(--p-bg);
+  border-bottom: 1px solid var(--p-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dpjp-card-name { font-weight: 600; color: var(--p-ink); font-size: 14px; }
+.dpjp-card-stats { display: flex; gap: 6px; flex-wrap: wrap; }
+.dpjp-card-patients { display: flex; flex-direction: column; }
+.dpjp-patient-item {
+  padding: 10px 16px;
+  border-bottom: 1px solid #eff6ff;
+  font-size: 12.5px;
+}
+.dpjp-patient-item:last-child { border-bottom: none; }
+.dpjp-patient-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.dpjp-patient-diag {
+  color: var(--p-text);
+  font-size: 12px;
+  line-height: 1.4;
+  margin-bottom: 5px;
+}
+.dpjp-patient-meta {
+  font-size: 11.5px;
+  color: var(--p-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+  .dpjp-grid { grid-template-columns: 1fr; }
+}
 
 .pagination-bar {
   display: flex;
@@ -918,8 +962,8 @@ input:focus, select:focus, textarea:focus {
 }
 .master-search-bar input {
   width: 100%;
-  min-height: 36px;
-  font-size: 12.5px;
+  min-height: 38px;
+  font-size: 13px;
 }
 .card-header-bar {
   display: flex;
@@ -1113,8 +1157,16 @@ input:focus, select:focus, textarea:focus {
   .tab-btn { min-height: 42px; padding: 8px 12px; font-size: 12.5px; }
 
   .toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
-  .toolbar-left, .toolbar-right { width: 100%; }
-  .search-box, .search-box input, #filterStatus, #filterDpjp { width: 100%; min-width: 0; min-height: 44px; }
+  .toolbar-left, .toolbar-right { width: 100%; min-width: 0; }
+  .toolbar .search-box,
+  .toolbar .search-box input,
+  .toolbar select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
   .date-ref-box { flex: 1; justify-content: space-between; min-height: 44px; }
   #btnAddPatient { flex: 1; min-height: 44px; }
 

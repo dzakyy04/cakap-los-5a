@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=40">
+  <link rel="stylesheet" href="styles.css?v=50">
   <style id="printPageStyle">@media print { @page { size: A4 portrait; margin: 6mm; } }</style>
 </head>
 <body>
@@ -82,7 +82,7 @@
       <div class="toolbar">
         <div class="toolbar-left">
           <div class="search-box">
-            <input type="search" id="searchPatient" placeholder="Cari nama pasien, No. RM, kamar, atau diagnosis..." aria-label="Cari pasien">
+            <input type="search" id="searchPatient" placeholder="Cari pasien, No. RM, atau kamar..." aria-label="Cari pasien">
           </div>
           <select id="filterStatus" aria-label="Filter status LOS">
             <option value="ALL">Semua Status LOS</option>
@@ -146,6 +146,9 @@
 
       <div class="toolbar">
         <div class="toolbar-left">
+          <div class="search-box">
+            <input type="search" id="rekapDpjpSearch" placeholder="Cari DPJP, pasien, atau kamar..." aria-label="Cari di Rekap DPJP">
+          </div>
           <select id="rekapDpjpFilter" aria-label="Pilih DPJP saat visite">
             <option value="ALL">Semua DPJP</option>
           </select>
@@ -158,27 +161,6 @@
         <div class="toolbar-right">
           <span class="badge" id="rekapDpjpCount">0 penanganan</span>
         </div>
-      </div>
-
-      <div class="table-card" style="margin-bottom:20px">
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th class="num">No</th>
-                <th>Dokter DPJP</th>
-                <th>Peran DPJP</th>
-                <th class="num">Bed</th>
-                <th>Nama Pasien</th>
-                <th>No. RM &amp; Reg</th>
-                <th>Diagnosis Utama / Kode INA-CBG</th>
-                <th class="num">Hari Rawat</th>
-              </tr>
-            </thead>
-            <tbody id="rekapDpjpTableBody"></tbody>
-          </table>
-        </div>
-        <div class="pagination-bar" id="rekapDpjpPagination"></div>
       </div>
 
       <div class="dpjp-grid" id="dpjpGrid"></div>
@@ -605,6 +587,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=40"></script>
+  <script src="app.js?v=50"></script>
 </body>
 </html>

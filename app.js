@@ -459,8 +459,13 @@ function renderDpjpRekap() {
       map.get(d.name).items.push({
         bed: p.bed,
         nama: p.nama,
+        diagnosis: p.diagnosis || "-",
+        kategoriSl: p.kategoriSl || `SL ${p.targetSl} Hr`,
+        targetSl: p.targetSl,
+        hariRawat: p.hariRawat,
         status: p.statusInfo,
         role: d.isUtama ? "Utama" : "Bersama",
+        isUtama: d.isUtama,
       });
     });
   });
@@ -488,53 +493,65 @@ function renderDpjpRekap() {
     return true;
   });
 
-  document.getElementById("rekapDpjpCount").textContent = `${filteredRows.length} penanganan`;
+  const searchQ = (document.getElementById("rekapDpjpSearch")?.value || "").toLowerCase().trim();
 
-  const pObj = state.pages.dpjp;
-  const size = pObj.size === "ALL" ? Math.max(1, filteredRows.length) : Number(pObj.size) || 10;
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / size));
-  if (pObj.page > totalPages) pObj.page = totalPages;
-  const pageRows = filteredRows.slice((pObj.page - 1) * size, pObj.page * size);
-
-  const tbody = document.getElementById("rekapDpjpTableBody");
-  tbody.innerHTML = pageRows.map((r, idx) => `
-    <tr>
-      <td class="num">${(pObj.page - 1) * size + idx + 1}</td>
-      <td><strong>${escHtml(r.doctor)}</strong></td>
-      <td><span class="badge">${escHtml(r.role)}</span></td>
-      <td class="num"><span class="bed-chip">${escHtml(r.bed)}</span></td>
-      <td>${escHtml(r.nama)}</td>
-      <td style="font-family:var(--font-mono);font-size:11.5px">${escHtml(r.rmReg)}</td>
-      <td class="diag-text">${escHtml(r.diagnosis)}</td>
-      <td class="num"><span class="status-pill ${r.status.cls}">${r.hariRawat} hr</span></td>
-    </tr>
-  `).join("") || `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--p-muted)">Tidak ada data penanganan DPJP yang cocok.</td></tr>`;
-  renderPagination("rekapDpjpPagination", filteredRows.length, state.pages.dpjp, renderDpjpRekap);
-
-  // Summary cards below
-  const grid = document.getElementById("dpjpGrid");
-  const sorted = Array.from(map.values())
+  const filteredCards = Array.from(map.values())
     .filter((doc) => filterDoc === "ALL" || doc.name === filterDoc)
+    .map((doc) => ({
+      ...doc,
+      items: doc.items.filter((i) => {
+        if (filterRole === "UTAMA" && !i.isUtama) return false;
+        if (filterRole === "BERSAMA" && i.isUtama) return false;
+        if (searchQ) {
+          const hay = `${doc.name} ${i.bed} ${i.nama} ${i.diagnosis} ${i.kategoriSl}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      }),
+    }))
+    .filter((doc) => doc.items.length > 0)
     .sort((a, b) => b.items.length - a.items.length);
-  grid.innerHTML = sorted.map((doc) => {
+
+  const totalShown = filteredCards.reduce((acc, d) => acc + d.items.length, 0);
+  document.getElementById("rekapDpjpCount").textContent = `${totalShown} penanganan`;
+
+  const grid = document.getElementById("dpjpGrid");
+  grid.innerHTML = filteredCards.map((doc) => {
     const merah = doc.items.filter((i) => i.status.code === "MERAH").length;
     const kuning = doc.items.filter((i) => i.status.code === "KUNING").length;
     const hijau = doc.items.filter((i) => i.status.code === "HIJAU").length;
     return `
       <article class="dpjp-card">
-        <div class="dpjp-card-name">${escHtml(doc.name)}</div>
-        <div class="dpjp-card-stats">
-          <span class="badge">${doc.items.length} Pasien</span>
-          ${merah ? `<span class="status-pill status-red">${merah} Merah</span>` : ""}
-          ${kuning ? `<span class="status-pill status-amber">${kuning} Kuning</span>` : ""}
-          ${hijau ? `<span class="status-pill status-green">${hijau} Hijau</span>` : ""}
+        <div class="dpjp-card-head">
+          <div class="dpjp-card-name">${escHtml(doc.name)}</div>
+          <div class="dpjp-card-stats">
+            <span class="badge">${doc.items.length} Pasien</span>
+            ${merah ? `<span class="status-pill status-red">${merah} Merah</span>` : ""}
+            ${kuning ? `<span class="status-pill status-amber">${kuning} Kuning</span>` : ""}
+            ${hijau ? `<span class="status-pill status-green">${hijau} Hijau</span>` : ""}
+          </div>
         </div>
         <div class="dpjp-card-patients">
-          ${doc.items.map((i) => `<div>• <strong>${escHtml(i.bed)}</strong> ${escHtml(i.nama)} (${i.role})</div>`).join("")}
+          ${doc.items.map((i) => `
+            <div class="dpjp-patient-item">
+              <div class="dpjp-patient-top">
+                <span><span class="bed-chip">${escHtml(i.bed)}</span> <strong style="margin-left:4px">${escHtml(i.nama)}</strong></span>
+                <span class="status-pill ${i.status.cls}">${escHtml(i.status.label)}</span>
+              </div>
+              <div class="dpjp-patient-diag">${escHtml(i.diagnosis)}</div>
+              <div class="dpjp-patient-meta">
+                <span>${escHtml(i.kategoriSl)}</span>
+                <span>·</span>
+                <span>Hari ke-${i.hariRawat} / ${i.targetSl} hr</span>
+                <span>·</span>
+                <span>DPJP ${i.role}</span>
+              </div>
+            </div>
+          `).join("")}
         </div>
       </article>
     `;
-  }).join("");
+  }).join("") || `<div class="muted" style="padding:20px">Tidak ada data pasien DPJP yang cocok.</div>`;
 }
 
 function renderBedGrid() {
@@ -1117,6 +1134,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderDisplayTable();
   });
 
+  document.getElementById("rekapDpjpSearch")?.addEventListener("input", renderDpjpRekap);
   document.getElementById("rekapDpjpFilter")?.addEventListener("change", renderDpjpRekap);
   document.getElementById("rekapRoleFilter")?.addEventListener("change", renderDpjpRekap);
 
