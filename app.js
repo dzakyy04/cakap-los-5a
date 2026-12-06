@@ -457,6 +457,7 @@ function renderDpjpRekap() {
 
       if (!map.has(d.name)) map.set(d.name, { name: d.name, items: [] });
       map.get(d.name).items.push({
+        slotIndex: p.slotIndex,
         bed: p.bed,
         nama: p.nama,
         diagnosis: p.diagnosis || "-",
@@ -515,15 +516,25 @@ function renderDpjpRekap() {
   const totalShown = filteredCards.reduce((acc, d) => acc + d.items.length, 0);
   document.getElementById("rekapDpjpCount").textContent = `${totalShown} penanganan`;
 
+  const getInitials = (name) => {
+    const clean = name.replace(/^(dr\.|prof\.|dr)\s+/gi, "").trim();
+    const parts = clean.split(/[\s,]+/).filter(Boolean);
+    return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "DR";
+  };
+
   const grid = document.getElementById("dpjpGrid");
   grid.innerHTML = filteredCards.map((doc) => {
     const merah = doc.items.filter((i) => i.status.code === "MERAH").length;
     const kuning = doc.items.filter((i) => i.status.code === "KUNING").length;
     const hijau = doc.items.filter((i) => i.status.code === "HIJAU").length;
+    const priorityCls = merah ? "has-red" : kuning ? "has-amber" : "has-green";
     return `
-      <article class="dpjp-card">
+      <article class="dpjp-card ${priorityCls}">
         <div class="dpjp-card-head">
-          <div class="dpjp-card-name">${escHtml(doc.name)}</div>
+          <div class="dpjp-doc-identity">
+            <span class="dpjp-avatar" aria-hidden="true">${escHtml(getInitials(doc.name))}</span>
+            <div class="dpjp-card-name">${escHtml(doc.name)}</div>
+          </div>
           <div class="dpjp-card-stats">
             <span class="badge">${doc.items.length} Pasien</span>
             ${merah ? `<span class="status-pill status-red">${merah} Merah</span>` : ""}
@@ -533,20 +544,23 @@ function renderDpjpRekap() {
         </div>
         <div class="dpjp-card-patients">
           ${doc.items.map((i) => `
-            <div class="dpjp-patient-item">
+            <button type="button" class="dpjp-patient-item" onclick="openPatientModal(${i.slotIndex})" title="${escHtml(i.diagnosis)}">
               <div class="dpjp-patient-top">
-                <span><span class="bed-chip">${escHtml(i.bed)}</span> <strong style="margin-left:4px">${escHtml(i.nama)}</strong></span>
+                <span><span class="bed-chip">${escHtml(i.bed)}</span> <strong style="margin-left:4px;color:var(--p-text)">${escHtml(i.nama)}</strong></span>
                 <span class="status-pill ${i.status.cls}">${escHtml(i.status.label)}</span>
               </div>
               <div class="dpjp-patient-diag">${escHtml(i.diagnosis)}</div>
               <div class="dpjp-patient-meta">
-                <span>${escHtml(i.kategoriSl)}</span>
-                <span>·</span>
-                <span>Hari ke-${i.hariRawat} / ${i.targetSl} hr</span>
-                <span>·</span>
-                <span>DPJP ${i.role}</span>
+                <div class="dpjp-meta-left">
+                  <span>${escHtml(i.kategoriSl)}</span>
+                  <span>·</span>
+                  <span>Hari ke-${i.hariRawat} / ${i.targetSl} hr</span>
+                  <span>·</span>
+                  <span>DPJP ${i.role}</span>
+                </div>
+                <span class="dpjp-meta-action">Edit &rarr;</span>
               </div>
-            </div>
+            </button>
           `).join("")}
         </div>
       </article>
