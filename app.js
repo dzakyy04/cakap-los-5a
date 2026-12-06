@@ -1374,6 +1374,98 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.getElementById("btnPrintHandover")?.addEventListener("click", triggerHandoverPrint);
+
+  function triggerTtvPrint() {
+    const printEl = document.getElementById("printTtvSheet");
+    const styleEl = document.getElementById("printPageStyle");
+    if (!printEl) return;
+
+    const refDate = getRefDateObj();
+    const dateLabel = new Intl.DateTimeFormat("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(refDate).toUpperCase();
+
+    const rows = (state.data.ttv || []).filter((r) => r.nama && !r.nama.includes("[Bed Kosong]"));
+    const cellVal = (v) => escHtml(v || "");
+    const tRows = rows.map((r, idx) => `
+      <tr>
+        <td class="c">${idx + 1}</td>
+        <td class="c"><strong>${escHtml(r.bed || "")}</strong></td>
+        <td>${escHtml(r.nama)}</td>
+        <td class="c">${cellVal(r.pagi?.td)}</td>
+        <td class="c">${cellVal(r.pagi?.hr)}</td>
+        <td class="c">${cellVal(r.pagi?.rr)}</td>
+        <td class="c">${cellVal(r.pagi?.suhu)}</td>
+        <td class="c">${cellVal(r.pagi?.spo2)}</td>
+        <td class="c">${cellVal(r.pagi?.bss)}</td>
+        <td class="c">${cellVal(r.siang?.td)}</td>
+        <td class="c">${cellVal(r.siang?.hr)}</td>
+        <td class="c">${cellVal(r.siang?.rr)}</td>
+        <td class="c">${cellVal(r.siang?.suhu)}</td>
+        <td class="c">${cellVal(r.siang?.spo2)}</td>
+        <td class="c">${cellVal(r.siang?.bss)}</td>
+        <td class="c">${cellVal(r.malam?.td)}</td>
+        <td class="c">${cellVal(r.malam?.hr)}</td>
+        <td class="c">${cellVal(r.malam?.rr)}</td>
+        <td class="c">${cellVal(r.malam?.suhu)}</td>
+        <td class="c">${cellVal(r.malam?.spo2)}</td>
+        <td class="c">${cellVal(r.malam?.bss)}</td>
+      </tr>
+    `).join("");
+
+    printEl.innerHTML = `
+      <h1 class="print-title">LEMBAR PEMANTAUAN TANDA-TANDA VITAL (TTV) 3 SHIFT — RANAP 1B LT. 5A — ${dateLabel}</h1>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:2.5%">No</th>
+            <th rowspan="2" style="width:4%">Bed</th>
+            <th rowspan="2" style="width:15.5%">Nama Pasien</th>
+            <th colspan="6">SHIFT PAGI (07.00 - 14.00)</th>
+            <th colspan="6">SHIFT SIANG (14.00 - 21.00)</th>
+            <th colspan="6">SHIFT MALAM (21.00 - 07.00)</th>
+          </tr>
+          <tr>
+            <th>TD</th><th>HR</th><th>RR</th><th>T</th><th>SpO2</th><th>BSS</th>
+            <th>TD</th><th>HR</th><th>RR</th><th>T</th><th>SpO2</th><th>BSS</th>
+            <th>TD</th><th>HR</th><th>RR</th><th>T</th><th>SpO2</th><th>BSS</th>
+          </tr>
+        </thead>
+        <tbody>${tRows}</tbody>
+      </table>
+    `;
+
+    let chosenFont = 8.0;
+    let chosenPad = "3.5px 3px";
+    const printableW = 1077;
+    const printableH = 715;
+    printEl.style.cssText = `display:block;position:fixed;left:-99999px;top:0;width:${printableW}px;background:#fff;`;
+    const tbl = printEl.querySelector(".print-table");
+    if (tbl) {
+      for (let fs = 9.0; fs >= 5.0; fs -= 0.25) {
+        chosenFont = Number(fs.toFixed(2));
+        chosenPad = fs >= 7.5 ? "4px 3px" : fs >= 6.5 ? "3px 3px" : "2px 2.5px";
+        tbl.style.fontSize = `${chosenFont}pt`;
+        tbl.style.lineHeight = "1.22";
+        tbl.querySelectorAll("th, td").forEach((c) => { c.style.padding = chosenPad; });
+        if (printEl.scrollHeight <= printableH) break;
+      }
+    }
+    printEl.style.cssText = "";
+
+    if (styleEl) {
+      styleEl.textContent = `@media print { @page { size: A4 landscape; margin: 6mm; } .print-only-sheet { zoom: 1; } .print-table { font-size: ${chosenFont}pt !important; line-height: 1.18 !important; } .print-table th, .print-table td { padding: ${chosenPad} !important; } }`;
+    }
+
+    document.body.classList.add("printing-ttv");
+    window.addEventListener("afterprint", () => document.body.classList.remove("printing-ttv"), { once: true });
+    window.print();
+  }
+
+  document.getElementById("btnPrintTtv")?.addEventListener("click", triggerTtvPrint);
   document.getElementById("btnCopyHandover")?.addEventListener("click", async () => {
     const operanMap = JSON.parse(localStorage.getItem("cakap_los_operan") || "{}");
     const lines = [document.getElementById("handoverTitle").textContent, ""];

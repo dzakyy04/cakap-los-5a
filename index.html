@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=53">
+  <link rel="stylesheet" href="styles.css?v=58">
   <style id="printPageStyle">@media print { @page { size: A4 portrait; margin: 6mm; } }</style>
 </head>
 <body>
@@ -220,8 +220,12 @@
             <button type="button" class="shift-btn" data-shift="malam">Malam (21–07)</button>
           </div>
         </div>
-        <div class="toolbar-right">
+        <div class="toolbar-right" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <span class="muted small-note">Edit nilai langsung lalu klik Simpan pada baris pasien.</span>
+          <button type="button" class="btn btn-primary" id="btnPrintTtv">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Cetak TTV</span>
+          </button>
         </div>
       </div>
       <div class="table-card">
@@ -245,6 +249,7 @@
         </div>
         <div class="pagination-bar" id="ttvPagination"></div>
       </div>
+      <div id="printTtvSheet" class="print-only-sheet" aria-hidden="true"></div>
     </section>
 
     <!-- TAB 6: HANDOVER PASIEN RANAP 1B 05 A -->
@@ -587,6 +592,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=53"></script>
+  <script src="app.js?v=58"></script>
 </body>
 </html>

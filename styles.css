@@ -858,10 +858,12 @@ input:focus, select:focus, textarea:focus {
   html, body { background: #ffffff !important; color: #000000 !important; font-size: 7pt; margin: 0 !important; padding: 0 !important; }
   .wrap { max-width: 100% !important; padding: 0 !important; }
   .main-wrap { padding: 0 !important; }
-  .topbar, .kpi-grid, .tabs-bar, .toolbar, .toast, .handover-rooms-list, .modal { display: none !important; }
+  .topbar, .kpi-grid, .tabs-bar, .toolbar, .toast, .handover-rooms-list, #panel-ttv .table-card, .modal { display: none !important; }
   .tab-panel { display: none !important; }
-  #panel-handover { display: block !important; }
-  .print-only-sheet { display: block !important; }
+  body:not(.printing-ttv) #panel-handover { display: block !important; }
+  body:not(.printing-ttv) #printHandoverSheet { display: block !important; }
+  body.printing-ttv #panel-ttv { display: block !important; }
+  body.printing-ttv #printTtvSheet { display: block !important; }
   .print-title {
     font-size: 10.5pt;
     font-weight: 700;
