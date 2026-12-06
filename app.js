@@ -643,6 +643,18 @@ function renderBedGrid() {
   }).join("");
 }
 
+function findPatientForTtv(row, fallbackIdx) {
+  const b = (row.bed || "").trim();
+  if (b) {
+    const byBed = state.data.patients.find((p) => {
+      const pb = (p.bed || "").trim();
+      return pb === b || pb === b.replace(",", ".") || pb === b.replace(".", ",");
+    });
+    if (byBed) return byBed;
+  }
+  return state.data.patients[fallbackIdx] || null;
+}
+
 function renderTtvTable() {
   const tbody = document.getElementById("ttvTableBody");
   const rows = state.data.ttv || [];
@@ -657,10 +669,15 @@ function renderTtvTable() {
   tbody.innerHTML = pageRows.map((row, localIdx) => {
     const idx = startIdx + localIdx;
     const d = row[shift] || {};
+    const pat = findPatientForTtv(row, idx);
+    const hasIds = pat && isBedActive(pat) && (pat.noRm || pat.noReg);
     return `
       <tr>
         <td><span class="bed-chip">${escHtml(row.bed)}</span></td>
-        <td><strong>${escHtml(row.nama || "-")}</strong></td>
+        <td>
+          <strong>${escHtml(row.nama || "-")}</strong>
+          ${hasIds ? `<div class="patient-ids">RM: ${escHtml(pat.noRm || "-")} · Reg: ${escHtml(pat.noReg || "-")}</div>` : ""}
+        </td>
         <td><input class="ttv-input" data-ttv="${idx}" data-field="td" value="${escHtml(d.td || "")}" placeholder="120/80"></td>
         <td><input class="ttv-input" data-ttv="${idx}" data-field="hr" value="${escHtml(d.hr || "")}" placeholder="80"></td>
         <td><input class="ttv-input" data-ttv="${idx}" data-field="rr" value="${escHtml(d.rr || "")}" placeholder="20"></td>
@@ -1390,11 +1407,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const rows = (state.data.ttv || []).filter((r) => r.nama && !r.nama.includes("[Bed Kosong]"));
     const cellVal = (v) => escHtml(v || "");
-    const tRows = rows.map((r, idx) => `
+    const tRows = rows.map((r, idx) => {
+      const pat = findPatientForTtv(r, idx);
+      const idStr = pat && (pat.noRm || pat.noReg) ? `${pat.noRm || "-"}${pat.noReg ? ` / ${pat.noReg}` : ""}` : "";
+      return `
       <tr>
         <td class="c">${idx + 1}</td>
         <td class="c"><strong>${escHtml(r.bed || "")}</strong></td>
-        <td>${escHtml(r.nama)}</td>
+        <td>
+          <div>${escHtml(r.nama)}</div>
+          ${idStr ? `<div style="font-family:var(--font-mono);font-size:0.85em;color:#475569">${escHtml(idStr)}</div>` : ""}
+        </td>
         <td class="c">${cellVal(r.pagi?.td)}</td>
         <td class="c">${cellVal(r.pagi?.hr)}</td>
         <td class="c">${cellVal(r.pagi?.rr)}</td>
@@ -1414,7 +1437,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <td class="c">${cellVal(r.malam?.spo2)}</td>
         <td class="c">${cellVal(r.malam?.bss)}</td>
       </tr>
-    `).join("");
+    `;
+    }).join("");
 
     printEl.innerHTML = `
       <h1 class="print-title">LEMBAR PEMANTAUAN TANDA-TANDA VITAL (TTV) 3 SHIFT — RANAP 1B LT. 5A — ${dateLabel}</h1>
