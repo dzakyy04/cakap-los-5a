@@ -982,7 +982,7 @@ function renderBedahRekap() {
   const preBody = document.getElementById("preOpTableBody");
   if (preBody) {
     if (!preOpPatients.length) {
-      preBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--p-muted)">Belum ada pasien berstatus Pre-Op.</td></tr>`;
+      preBody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--p-muted)">Belum ada pasien berstatus Pre-Op.</td></tr>`;
     } else {
       preBody.innerHTML = preOpPatients
         .map((p, idx) => {
@@ -1010,12 +1010,6 @@ function renderBedahRekap() {
               </td>
               <td>
                 <input type="text" class="inline-select" style="min-width:140px" value="${escHtml(curKet)}" placeholder="Catatan pra koding..." onchange="savePraKoding('${escHtml(p.bed)}', '${escHtml(p.nama)}', 'ket', this.value, ${rowNumHint})" />
-              </td>
-              <td>
-                <div class="actions-col">
-                  <button type="button" class="btn btn-wa btn-sm" onclick="openWaModal(${p.slotIndex})">WA</button>
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="openPatientModal(${p.slotIndex})">Edit</button>
-                </div>
               </td>
             </tr>
           `;
@@ -1053,7 +1047,7 @@ function renderBedahRekap() {
   const postBody = document.getElementById("postOpTableBody");
   if (postBody) {
     if (!postOpPatients.length) {
-      postBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--p-muted)">Belum ada pasien berstatus Post-Op.</td></tr>`;
+      postBody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--p-muted)">Belum ada pasien berstatus Post-Op.</td></tr>`;
     } else {
       postBody.innerHTML = postOpPatients
         .map((p, idx) => {
@@ -1073,12 +1067,6 @@ function renderBedahRekap() {
               <td><div class="diag-text">${escHtml(p.diagnosis || "-")}</div></td>
               <td><div class="rencana-note" style="margin:0">${escHtml(p.rencana || "-")}</div></td>
               <td><span class="status-pill ${p.statusInfo.cls}">${escHtml(p.statusInfo.label)}</span></td>
-              <td>
-                <div class="actions-col">
-                  <button type="button" class="btn btn-wa btn-sm" onclick="openWaModal(${p.slotIndex})">WA</button>
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="openPatientModal(${p.slotIndex})">Edit</button>
-                </div>
-              </td>
             </tr>
           `;
         })
@@ -1093,38 +1081,54 @@ function renderBedahRekap() {
       .map((asa) => {
         const list = active.filter((p) => p.statusAsa === asa);
         const t = ASA_TARGET_MAP[asa];
+        const merah = list.filter((p) => p.statusLosAsaInfo?.code === "MERAH").length;
+        const kuning = list.filter((p) => p.statusLosAsaInfo?.code === "KUNING").length;
+        const priorityCls = merah ? "has-red" : kuning ? "has-amber" : list.length ? "has-green" : "";
+        const roman = asa.replace("ASA ", "");
+
         const itemsHtml = list.length
           ? list
               .map((p) => {
                 const info = p.statusLosAsaInfo || computeStatusLosAsa(p.statusBedah, p.tglOperasi, p.statusAsa, p.hariRawat);
+                const statusBadge = info.label !== "-" ? info.label : `${p.statusBedah || "Non-Operasi"} · Hari rawat ${p.hariRawat} hr`;
+                const badgeCls = info.label !== "-" ? info.cls : p.statusInfo.cls;
                 return `
-                  <div class="dpjp-pt-item">
-                    <div class="dpjp-pt-head">
-                      <span class="bed-chip">${escHtml(p.bed)}</span>
-                      <strong>${escHtml(p.nama)}</strong>
-                      <span class="status-pill ${info.cls}" style="margin-left:auto">${escHtml(p.statusBedah || "-")}</span>
+                  <button type="button" class="dpjp-patient-item" onclick="openPatientModal(${p.slotIndex})" title="${escHtml(p.diagnosis)}">
+                    <div class="dpjp-patient-top">
+                      <span><span class="bed-chip">${escHtml(p.bed)}</span> <strong style="margin-left:4px;color:var(--p-text)">${escHtml(p.nama)}</strong></span>
+                      <span class="status-pill ${badgeCls}">${escHtml(statusBadge)}</span>
                     </div>
-                    <div class="dpjp-pt-meta">
-                      <span>DPJP: ${escHtml(p.dpjp1 || "-")}</span>
-                      <span>${escHtml(info.label !== "-" ? info.label : `Hari rawat: ${p.hariRawat} hr`)}</span>
+                    <div class="dpjp-patient-diag">${escHtml(p.diagnosis || "-")}</div>
+                    <div class="dpjp-patient-meta">
+                      <div class="dpjp-meta-left">
+                        <span class="sl-tag">${escHtml(p.statusBedah || "Non-Operasi")}</span>
+                        <span>DPJP: ${escHtml(p.dpjp1 || "-")}</span>
+                      </div>
+                      <span class="dpjp-meta-action">Edit &rarr;</span>
                     </div>
-                  </div>
+                  </button>
                 `;
               })
               .join("")
-          : `<div class="muted small-note" style="padding:12px 0">Tidak ada pasien ${asa}.</div>`;
+          : `<div class="muted small-note" style="padding:18px 16px">Tidak ada pasien ${asa}.</div>`;
 
         return `
-          <div class="card dpjp-card">
+          <article class="dpjp-card ${priorityCls}">
             <div class="dpjp-card-head">
-              <div>
-                <h3 style="margin:0;font-size:1rem">${asa}</h3>
-                <div class="muted small-note">Target rawat: ${t.min}–${t.max} hari</div>
+              <div class="dpjp-doc-identity">
+                <span class="dpjp-avatar" aria-hidden="true">${escHtml(roman)}</span>
+                <div>
+                  <div class="dpjp-card-name">${asa}</div>
+                  <div class="muted small-note">Target rawat: ${t.min}–${t.max} hari</div>
+                </div>
               </div>
-              <span class="count-pill">${list.length} pasien</span>
+              <div class="dpjp-card-stats">
+                <span class="badge">${list.length} Pasien</span>
+                ${merah ? `<span class="status-pill status-red">${merah} Overstay</span>` : ""}
+              </div>
             </div>
-            <div class="dpjp-pt-list">${itemsHtml}</div>
-          </div>
+            <div class="dpjp-card-patients">${itemsHtml}</div>
+          </article>
         `;
       })
       .join("");
