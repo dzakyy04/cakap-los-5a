@@ -288,12 +288,17 @@ function doPost(e) {
     if (body.action === "updatePraKoding") {
       const wsBedah = ss.getSheetByName(SHEET_BEDAH);
       if (!wsBedah) throw new Error("Sheet 7 tidak ditemukan");
-      const r = Number(body.rowNum);
+      let r = Number(body.rowNum);
+      if (body.bed) {
+        const beds = wsBedah.getRange("B14:B53").getDisplayValues();
+        const foundIdx = beds.findIndex(x => String(x[0]).trim() === String(body.bed).trim());
+        if (foundIdx >= 0) r = 14 + foundIdx;
+      }
       if (!r || r < 14 || r > 53) throw new Error("Baris Pra Koding tidak valid");
       if (body.statusPraKoding !== undefined) wsBedah.getRange(r, 9).setValue(body.statusPraKoding);
       if (body.keterangan !== undefined) wsBedah.getRange(r, 10).setValue(body.keterangan);
       SpreadsheetApp.flush();
-      return jsonResponse({ ok: true, message: "Status Pra Koding tersimpan ke Google Sheets" });
+      return jsonResponse({ ok: true, rowNum: r, message: "Status Pra Koding tersimpan ke Google Sheets" });
     }
 
     return jsonResponse({ ok: false, error: "Action tidak dikenal" });

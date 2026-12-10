@@ -50,11 +50,11 @@ function getGreetingWib() {
 function parseDateFlexible(str) {
   if (!str) return null;
   const clean = str.trim();
-  // dd-mm-yyyy
-  let m = clean.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  // dd-mm-yyyy or dd/mm/yyyy
+  let m = clean.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
   if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-  // yyyy-mm-dd
-  m = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  // yyyy-mm-dd or yyyy/mm/dd
+  m = clean.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
   if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   return null;
 }
@@ -941,7 +941,7 @@ function renderBedahRekap() {
   const postOpPatients = active.filter((p) => p.statusBedah === "Post-Op");
   const asaGroups = ["ASA I", "ASA II", "ASA III", "ASA IV"];
   const hasAsa = (p) => asaGroups.includes(p.statusAsa);
-  const bedahTotal = active.filter((p) => p.statusBedah === "Pre-Op" || p.statusBedah === "Post-Op" || hasAsa(p));
+  const bedahTotal = active.filter((p) => p.statusBedah === "Pre-Op" || p.statusBedah === "Post-Op");
 
   const praList = state.data.praKoding || [];
   const findPra = (p) =>
@@ -968,11 +968,13 @@ function renderBedahRekap() {
   const praStatuses = ["Belum Pra Koding", "Proses Verifikasi", "Sudah Pra Koding", "Pending Dokumen"];
   const praCountsEl = document.getElementById("praKodingCounts");
   if (praCountsEl) {
+    const preTotal = preOpPatients.length;
     praCountsEl.innerHTML = praStatuses
       .map((st) => {
         const cnt = preOpPatients.filter((p) => (findPra(p).statusPraKoding || "Belum Pra Koding") === st).length;
+        const pct = preTotal ? ((cnt / preTotal) * 100).toFixed(1) : "0.0";
         const cls = st === "Sudah Pra Koding" ? "status-green" : st === "Proses Verifikasi" ? "status-amber" : st === "Pending Dokumen" ? "status-red" : "status-empty";
-        return `<span class="status-pill ${cls}">${escHtml(st)}: <strong>${cnt}</strong></span>`;
+        return `<span class="status-pill ${cls}">${escHtml(st)}: <strong>${cnt}</strong> (${pct}%)</span>`;
       })
       .join("");
   }
@@ -980,31 +982,40 @@ function renderBedahRekap() {
   const preBody = document.getElementById("preOpTableBody");
   if (preBody) {
     if (!preOpPatients.length) {
-      preBody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--p-muted)">Belum ada pasien berstatus Pre-Op.</td></tr>`;
+      preBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--p-muted)">Belum ada pasien berstatus Pre-Op.</td></tr>`;
     } else {
       preBody.innerHTML = preOpPatients
-        .map((p) => {
+        .map((p, idx) => {
           const pra = findPra(p);
           const curStatus = pra.statusPraKoding || "Belum Pra Koding";
           const curKet = pra.keterangan || "";
+          const rowNumHint = pra.rowNum || (14 + idx);
           return `
             <tr>
-              <td><span class="bed-chip">${escHtml(p.bed)}</span></td>
+              <td class="num">${idx + 1}</td>
+              <td class="num"><span class="bed-chip">${escHtml(p.bed)}</span></td>
               <td>
                 <div class="patient-name">${escHtml(p.nama)}</div>
                 <div class="patient-ids">RM: ${escHtml(p.noRm || "-")}</div>
               </td>
-              <td><div class="diag-text">${escHtml(p.diagnosis || "-")}</div></td>
-              <td>${escHtml(p.dpjp1 || "-")}</td>
+              <td class="num">${escHtml(p.tglMasuk || "-")}</td>
               <td class="num">${escHtml(p.tglOperasi || "-")}</td>
-              <td><span class="sl-tag">${escHtml(p.statusAsa || "Non-ASA")}</span></td>
+              <td class="num"><span class="sl-tag">${escHtml(p.statusAsa || "Non-ASA")}</span></td>
+              <td>${escHtml(p.dpjp1 || "-")}</td>
+              <td><div class="diag-text">${escHtml(p.diagnosis || "-")}</div></td>
               <td>
-                <select class="inline-select" aria-label="Status Pra Koding ${escHtml(p.nama)}" onchange="savePraKoding('${escHtml(p.bed)}', '${escHtml(p.nama)}', 'status', this.value)">
+                <select class="inline-select" aria-label="Status Pra Koding ${escHtml(p.nama)}" onchange="savePraKoding('${escHtml(p.bed)}', '${escHtml(p.nama)}', 'status', this.value, ${rowNumHint})">
                   ${praStatuses.map((opt) => `<option value="${opt}" ${curStatus === opt ? "selected" : ""}>${opt}</option>`).join("")}
                 </select>
               </td>
               <td>
-                <input type="text" class="inline-select" style="min-width:140px" value="${escHtml(curKet)}" placeholder="Catatan pra koding..." onchange="savePraKoding('${escHtml(p.bed)}', '${escHtml(p.nama)}', 'ket', this.value)" />
+                <input type="text" class="inline-select" style="min-width:140px" value="${escHtml(curKet)}" placeholder="Catatan pra koding..." onchange="savePraKoding('${escHtml(p.bed)}', '${escHtml(p.nama)}', 'ket', this.value, ${rowNumHint})" />
+              </td>
+              <td>
+                <div class="actions-col">
+                  <button type="button" class="btn btn-wa btn-sm" onclick="openWaModal(${p.slotIndex})">WA</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="openPatientModal(${p.slotIndex})">Edit</button>
+                </div>
               </td>
             </tr>
           `;
@@ -1016,37 +1027,58 @@ function renderBedahRekap() {
   // Section 2: Post-Op & Status LOS ASA
   const postCountsEl = document.getElementById("postOpAsaCounts");
   if (postCountsEl) {
-    postCountsEl.innerHTML = asaGroups
+    const postTotal = postOpPatients.length;
+    const asaSummary = [...asaGroups, "Non-ASA"]
       .map((asa) => {
-        const cnt = postOpPatients.filter((p) => p.statusAsa === asa).length;
+        const cnt = postOpPatients.filter((p) => (asa === "Non-ASA" ? !hasAsa(p) : p.statusAsa === asa)).length;
+        if (asa === "Non-ASA" && cnt === 0) return "";
         const t = ASA_TARGET_MAP[asa];
-        return `<span class="status-pill status-empty">${asa} (${t.min}-${t.max} hr): <strong>${cnt}</strong></span>`;
+        const label = t ? `${asa} (${t.min}-${t.max} hr)` : "Non-ASA";
+        return `<span class="status-pill status-empty">${label}: <strong>${cnt}</strong></span>`;
       })
-      .join("");
+      .filter(Boolean);
+    const amanCnt = postOpPatients.filter((p) => p.statusLosAsaInfo?.code === "HIJAU").length;
+    const kuningCnt = postOpPatients.filter((p) => p.statusLosAsaInfo?.code === "KUNING").length;
+    const merahCnt = postOpPatients.filter((p) => p.statusLosAsaInfo?.code === "MERAH").length;
+    const kepatuhan = postTotal ? (((postTotal - merahCnt) / postTotal) * 100).toFixed(1) : "0.0";
+    postCountsEl.innerHTML = [
+      ...asaSummary,
+      `<span class="status-pill status-green">Aman: <strong>${amanCnt}</strong></span>`,
+      `<span class="status-pill status-amber">Batas ASA: <strong>${kuningCnt}</strong></span>`,
+      `<span class="status-pill status-red">Overstay ASA: <strong>${merahCnt}</strong></span>`,
+      `<span class="status-pill status-empty">Kepatuhan: <strong>${kepatuhan}%</strong></span>`,
+    ].join("");
   }
 
   const postBody = document.getElementById("postOpTableBody");
   if (postBody) {
     if (!postOpPatients.length) {
-      postBody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--p-muted)">Belum ada pasien berstatus Post-Op.</td></tr>`;
+      postBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--p-muted)">Belum ada pasien berstatus Post-Op.</td></tr>`;
     } else {
       postBody.innerHTML = postOpPatients
-        .map((p) => {
+        .map((p, idx) => {
           const info = p.statusLosAsaInfo || computeStatusLosAsa(p.statusBedah, p.tglOperasi, p.statusAsa, p.hariRawat);
           return `
             <tr>
-              <td><span class="bed-chip">${escHtml(p.bed)}</span></td>
+              <td class="num">${idx + 1}</td>
+              <td class="num"><span class="bed-chip">${escHtml(p.bed)}</span></td>
               <td>
                 <div class="patient-name">${escHtml(p.nama)}</div>
                 <div class="patient-ids">RM: ${escHtml(p.noRm || "-")}</div>
               </td>
-              <td><div class="diag-text">${escHtml(p.diagnosis || "-")}</div></td>
-              <td>${escHtml(p.dpjp1 || "-")}</td>
               <td class="num">${escHtml(p.tglOperasi || "-")}</td>
-              <td><span class="sl-tag">${escHtml(p.statusAsa || "Non-ASA")}</span></td>
-              <td class="num"><span class="days-badge">${info.postOpDays || 0} hr</span></td>
-              <td class="num">${escHtml(info.targetLabel || "-")}</td>
+              <td class="num"><span class="sl-tag">${escHtml(p.statusAsa || "Non-ASA")}</span></td>
               <td><span class="status-pill ${info.cls}">${escHtml(info.label)}</span></td>
+              <td>${escHtml(p.dpjp1 || "-")}</td>
+              <td><div class="diag-text">${escHtml(p.diagnosis || "-")}</div></td>
+              <td><div class="rencana-note" style="margin:0">${escHtml(p.rencana || "-")}</div></td>
+              <td><span class="status-pill ${p.statusInfo.cls}">${escHtml(p.statusInfo.label)}</span></td>
+              <td>
+                <div class="actions-col">
+                  <button type="button" class="btn btn-wa btn-sm" onclick="openWaModal(${p.slotIndex})">WA</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="openPatientModal(${p.slotIndex})">Edit</button>
+                </div>
+              </td>
             </tr>
           `;
         })
@@ -1099,19 +1131,22 @@ function renderBedahRekap() {
   }
 }
 
-window.savePraKoding = async function (bed, nama, field, value) {
+window.savePraKoding = async function (bed, nama, field, value, rowNumHint) {
   if (!state.data.praKoding) state.data.praKoding = [];
-  let row = state.data.praKoding.find((x) => x.bed === bed);
+  let row = state.data.praKoding.find((x) => x.bed === bed) ||
+    state.data.praKoding.find((x) => x.nama && nama && x.nama.toLowerCase().trim() === nama.toLowerCase().trim());
   if (!row) {
-    row = { bed, nama, statusPraKoding: "Belum Pra Koding", keterangan: "" };
+    row = { rowNum: Number(rowNumHint) || 14, bed, nama, statusPraKoding: "Belum Pra Koding", keterangan: "" };
     state.data.praKoding.push(row);
   }
+  if (!row.rowNum && rowNumHint) row.rowNum = Number(rowNumHint);
   if (field === "status") row.statusPraKoding = value;
   if (field === "ket") row.keterangan = value;
 
   renderBedahRekap();
   await postToSheet({
     action: "updatePraKoding",
+    rowNum: row.rowNum,
     bed,
     nama,
     statusPraKoding: row.statusPraKoding,
