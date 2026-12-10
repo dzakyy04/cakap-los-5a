@@ -519,6 +519,15 @@ input:focus, select:focus, textarea:focus {
 .mini-kpi-grid.mini-kpi-6 {
   grid-template-columns: repeat(6, 1fr);
 }
+.mini-kpi-grid.mini-kpi-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+.pra-koding-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 .mini-kpi {
   background: var(--p-card);
   border: 1px solid var(--p-border);
@@ -534,10 +543,10 @@ input:focus, select:focus, textarea:focus {
   font-weight: 600;
 }
 @media (max-width: 1120px) {
-  .mini-kpi-grid.mini-kpi-6 { grid-template-columns: repeat(3, 1fr); }
+  .mini-kpi-grid.mini-kpi-6, .mini-kpi-grid.mini-kpi-5 { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 640px) {
-  .mini-kpi-grid, .mini-kpi-grid.mini-kpi-6 { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .mini-kpi-grid, .mini-kpi-grid.mini-kpi-6, .mini-kpi-grid.mini-kpi-5 { grid-template-columns: repeat(2, 1fr); gap: 8px; }
 }
 
 /* Rekap DPJP Grid */

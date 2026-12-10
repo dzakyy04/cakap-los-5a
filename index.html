@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=59">
+  <link rel="stylesheet" href="styles.css?v=60">
   <style id="printPageStyle">@media print { @page { size: A4 portrait; margin: 6mm; } }</style>
 </head>
 <body>
@@ -75,6 +75,7 @@
       <button type="button" class="tab-btn" data-tab="kamar">4. Rekap Pasien per Kamar</button>
       <button type="button" class="tab-btn" data-tab="ttv">5. Pemantau TTV per Kamar</button>
       <button type="button" class="tab-btn" data-tab="handover">6. Handover Pasien per Shift</button>
+      <button type="button" class="tab-btn" data-tab="bedah">7. Rekap Bedah &amp; ASA</button>
     </nav>
 
     <!-- TAB 1: NURSE STATION DISPLAY -->
@@ -273,6 +274,92 @@
       <div id="printHandoverSheet" class="print-only-sheet" aria-hidden="true"></div>
     </section>
 
+    <!-- TAB 7: REKAP BEDAH, PRA KODING & STATUS ASA -->
+    <section class="tab-panel" id="panel-bedah">
+      <div class="section-head">
+        <div>
+          <h2>7. Rekapitulasi Pasien Bedah, Pra-Koding &amp; Status ASA</h2>
+          <p class="muted">Monitoring pasien Pre-Op (status Pra-Koding BPJS), Post-Op (Target LOS ASA), dan pengelompokan ASA I–IV.</p>
+        </div>
+      </div>
+
+      <div class="mini-kpi-grid mini-kpi-5">
+        <div class="mini-kpi"><span class="kpi-label">Total Pasien Bedah</span><strong id="bedahKpiTotal">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">Pasien Pre-Op</span><strong id="bedahKpiPreOp">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">Pra-Koding Selesai</span><strong id="bedahKpiPraKodingOk">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">Pasien Post-Op</span><strong id="bedahKpiPostOp">0</strong></div>
+        <div class="mini-kpi"><span class="kpi-label">Post-Op Overstay ASA</span><strong id="bedahKpiOverstayAsa" style="color:var(--st-red-ink)">0</strong></div>
+      </div>
+
+      <!-- 1. Rekap Pasien Pre-Op & Status Pra Koding -->
+      <div class="table-card" style="margin-bottom:20px">
+        <div class="card-header-bar">
+          <div>
+            <h3>1. Pasien Baru Pre-Operasi &amp; Status Pra-Koding BPJS</h3>
+            <span class="badge" id="preOpSummaryBadge">0 pasien</span>
+          </div>
+          <div class="pra-koding-pills" id="praKodingCounts"></div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">No</th>
+                <th class="num">Bed</th>
+                <th>Nama Pasien</th>
+                <th class="num">Tgl Masuk</th>
+                <th class="num">Tgl Rencana Op</th>
+                <th class="num">ASA</th>
+                <th>DPJP Utama</th>
+                <th>Diagnosis / Rencana Tindakan</th>
+                <th>Status Pra-Koding</th>
+                <th>Keterangan Pra-Koding</th>
+              </tr>
+            </thead>
+            <tbody id="preOpTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. Rekap Pasien Post-Op & Status LOS ASA -->
+      <div class="table-card" style="margin-bottom:20px">
+        <div class="card-header-bar">
+          <div>
+            <h3>2. Pasien Post-Operasi &amp; Status LOS ASA</h3>
+            <span class="badge" id="postOpSummaryBadge">0 pasien</span>
+          </div>
+          <div class="pra-koding-pills" id="postOpAsaCounts"></div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">No</th>
+                <th class="num">Bed</th>
+                <th>Nama Pasien</th>
+                <th class="num">Tgl Operasi</th>
+                <th class="num">Status ASA</th>
+                <th>Status LOS ASA</th>
+                <th>DPJP Utama</th>
+                <th>Diagnosis Utama</th>
+                <th>Status LOS BPJS</th>
+              </tr>
+            </thead>
+            <tbody id="postOpTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. Pengelompokan Pasien per Status Fisik ASA (ASA I, II, III, IV) -->
+      <div class="section-head" style="margin-top:8px">
+        <div>
+          <h3>3. Daftar Pasien per Kategori ASA (ASA I, ASA II, ASA III &amp; ASA IV)</h3>
+          <p class="muted">Menampilkan jumlah pasien tiap kategori ASA beserta nama pasien, kamar/bed, dan DPJP.</p>
+        </div>
+      </div>
+      <div class="dpjp-grid" id="asaGroupGrid"></div>
+    </section>
+
     <!-- TAB 2: MASTER SL, DPJP & PERAWAT PJ (TERPISAH SEPERTI SPREADSHEET) -->
     <section class="tab-panel" id="panel-master">
       <div class="section-head">
@@ -294,11 +381,19 @@
         <div class="tpl-grid">
           <div class="field">
             <label for="tplDpjpInput">Template WA DPJP <span class="muted small-note">([SALAM], [DOKTER], [PASIEN], [KAMAR], [DIAGNOSIS], [SL], [HARI], [TARGET])</span></label>
-            <textarea id="tplDpjpInput" rows="6"></textarea>
+            <textarea id="tplDpjpInput" rows="5"></textarea>
           </div>
           <div class="field">
             <label for="tplPerawatInput">Template WA Perawat PJ <span class="muted small-note">([SALAM], [PERAWAT], [DOKTER], [SL], [PASIEN], [KAMAR], [DIAGNOSIS], [H])</span></label>
-            <textarea id="tplPerawatInput" rows="6"></textarea>
+            <textarea id="tplPerawatInput" rows="5"></textarea>
+          </div>
+          <div class="field">
+            <label for="tplDpjpBedahInput">Template WA DPJP — Pasien Bedah &amp; ASA <span class="muted small-note">([STATUS_BEDAH], [TGL_OP], [ASA], [TARGET_ASA], [STATUS_LOS_ASA])</span></label>
+            <textarea id="tplDpjpBedahInput" rows="5"></textarea>
+          </div>
+          <div class="field">
+            <label for="tplPerawatBedahInput">Template WA Perawat PJ — Pasien Bedah &amp; ASA <span class="muted small-note">([STATUS_BEDAH], [TGL_OP], [ASA], [TARGET_ASA], [STATUS_LOS_ASA])</span></label>
+            <textarea id="tplPerawatBedahInput" rows="5"></textarea>
           </div>
         </div>
       </div>
@@ -478,6 +573,28 @@
             <select id="fPerawatPj"></select>
           </div>
           <div class="field">
+            <label for="fStatusBedah">Status Bedah</label>
+            <select id="fStatusBedah">
+              <option value="Non-Operasi">Non-Operasi</option>
+              <option value="Pre-Op">Pre-Op (Akan Operasi)</option>
+              <option value="Post-Op">Post-Op (Sudah Operasi)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fTglOperasi">Tgl Operasi (Rencana / Realisasi)</label>
+            <input type="date" id="fTglOperasi">
+          </div>
+          <div class="field">
+            <label for="fStatusAsa">Status Fisik ASA</label>
+            <select id="fStatusAsa">
+              <option value="Non-ASA">Non-ASA</option>
+              <option value="ASA I">ASA I (Target: 2–3 Hr)</option>
+              <option value="ASA II">ASA II (Target: 3–4 Hr)</option>
+              <option value="ASA III">ASA III (Target: 5–7 Hr)</option>
+              <option value="ASA IV">ASA IV (Target: 7–10 Hr)</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="fStatusIngatkan">Status Ingatkan</label>
             <select id="fStatusIngatkan">
               <option value="Belum Perlu">Belum Perlu</option>
@@ -592,6 +709,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=59"></script>
+  <script src="app.js?v=60"></script>
 </body>
 </html>

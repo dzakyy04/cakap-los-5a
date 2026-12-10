@@ -15,6 +15,7 @@
 const SHEET_DISPLAY = "1. Nurse Station Display";
 const SHEET_MASTER = "2. Master SL, DPJP & Perawat PJ";
 const SHEET_TTV = "5. Pemantau TTV per Kamar";
+const SHEET_BEDAH = "7. Rekap Bedah & Post Op ASA";
 
 function jsonResponse(obj) {
   return ContentService
@@ -30,7 +31,7 @@ function doGet(e) {
     const wsTtv = ss.getSheetByName(SHEET_TTV);
 
     // 1. Read 40 beds (each bed = 3 rows, starting row 7 -> rows 7..126)
-    const displayVals = wsDisplay.getRange("A7:Q126").getDisplayValues();
+    const displayVals = wsDisplay.getRange("A7:U126").getDisplayValues();
     const patients = [];
     for (let i = 0; i < 40; i++) {
       const r0 = displayVals[i * 3] || [];
@@ -54,13 +55,19 @@ function doGet(e) {
         targetSl: Number(r0[9]) || 0,
         statusLos: r0[10] || "",
         statusIngatkan: r0[11] || "",
-        rencana: r0[16] || ""
+        rencana: r0[16] || "",
+        statusBedah: r0[17] || "Non-Operasi",
+        tglOperasi: r0[18] || "",
+        statusAsa: r0[19] || "Non-ASA",
+        statusLosAsa: r0[20] || ""
       });
     }
 
     // 2. Read Master Sheet
     const tplDpjp = wsMaster.getRange("A4").getDisplayValue();
     const tplPerawat = wsMaster.getRange("A6").getDisplayValue();
+    const tplDpjpBedah = wsMaster.getRange("F4").getDisplayValue();
+    const tplPerawatBedah = wsMaster.getRange("F6").getDisplayValue();
     const masterVals = wsMaster.getRange("A10:J510").getDisplayValues();
 
     const diagnoses = [];
@@ -93,14 +100,31 @@ function doGet(e) {
         .filter(item => item.bed || item.nama);
     }
 
+    // 4. Read Tab 7 Pre-Op Pra Koding statuses (rows 14..53)
+    const wsBedah = ss.getSheetByName(SHEET_BEDAH);
+    let praKoding = [];
+    if (wsBedah) {
+      const pkVals = wsBedah.getRange("B14:J53").getDisplayValues();
+      praKoding = pkVals
+        .map((r, idx) => ({
+          rowNum: 14 + idx,
+          bed: r[0] || "",
+          nama: r[1] || "",
+          statusPraKoding: r[7] || "Belum Pra Koding",
+          keterangan: r[8] || ""
+        }))
+        .filter(item => item.bed || item.nama);
+    }
+
     return jsonResponse({
       ok: true,
       syncedAt: new Date().toISOString(),
       title: ss.getName(),
-      templates: { dpjp: tplDpjp, perawat: tplPerawat },
+      templates: { dpjp: tplDpjp, perawat: tplPerawat, dpjpBedah: tplDpjpBedah, perawatBedah: tplPerawatBedah },
       patients: patients,
       master: { diagnoses: diagnoses, slCategories: slCategories, dpjps: dpjps, nurses: nurses },
-      ttv: ttvRows
+      ttv: ttvRows,
+      praKoding: praKoding
     });
   } catch (err) {
     return jsonResponse({ ok: false, error: err.message });
@@ -138,6 +162,9 @@ function doPost(e) {
       }
       wsDisplay.getRange(r, 12).setValue(p.statusIngatkan || "Belum Perlu");
       wsDisplay.getRange(r, 17).setValue(p.rencana || "");
+      wsDisplay.getRange(r, 18).setValue(p.statusBedah || "Non-Operasi");
+      wsDisplay.getRange(r, 19).setValue(p.tglOperasi || "");
+      wsDisplay.getRange(r, 20).setValue(p.statusAsa || "Non-ASA");
 
       SpreadsheetApp.flush();
       return jsonResponse({ ok: true, message: "Pasien berhasil disimpan ke Google Sheets" });
@@ -152,6 +179,9 @@ function doPost(e) {
       wsDisplay.getRange(r, 8).clearContent();
       wsDisplay.getRange(r, 12).setValue("Belum Perlu");
       wsDisplay.getRange(r, 17).clearContent();
+      wsDisplay.getRange(r, 18).setValue("Non-Operasi");
+      wsDisplay.getRange(r, 19).clearContent();
+      wsDisplay.getRange(r, 20).setValue("Non-ASA");
       SpreadsheetApp.flush();
       return jsonResponse({ ok: true, message: "Bed berhasil dikosongkan" });
     }
@@ -249,8 +279,21 @@ function doPost(e) {
       const wsMaster = ss.getSheetByName(SHEET_MASTER);
       if (body.dpjp !== undefined) wsMaster.getRange("A4").setValue(body.dpjp);
       if (body.perawat !== undefined) wsMaster.getRange("A6").setValue(body.perawat);
+      if (body.dpjpBedah !== undefined) wsMaster.getRange("F4").setValue(body.dpjpBedah);
+      if (body.perawatBedah !== undefined) wsMaster.getRange("F6").setValue(body.perawatBedah);
       SpreadsheetApp.flush();
       return jsonResponse({ ok: true, message: "Template WhatsApp tersimpan ke Google Sheets" });
+    }
+
+    if (body.action === "updatePraKoding") {
+      const wsBedah = ss.getSheetByName(SHEET_BEDAH);
+      if (!wsBedah) throw new Error("Sheet 7 tidak ditemukan");
+      const r = Number(body.rowNum);
+      if (!r || r < 14 || r > 53) throw new Error("Baris Pra Koding tidak valid");
+      if (body.statusPraKoding !== undefined) wsBedah.getRange(r, 9).setValue(body.statusPraKoding);
+      if (body.keterangan !== undefined) wsBedah.getRange(r, 10).setValue(body.keterangan);
+      SpreadsheetApp.flush();
+      return jsonResponse({ ok: true, message: "Status Pra Koding tersimpan ke Google Sheets" });
     }
 
     return jsonResponse({ ok: false, error: "Action tidak dikenal" });

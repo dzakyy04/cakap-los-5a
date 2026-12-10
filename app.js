@@ -105,6 +105,78 @@ function computeStatusLos(hari, target) {
   return { code: "HIJAU", label: `HIJAU (Aman, sisa ${target - hari} hr)`, cls: "status-green" };
 }
 
+const ASA_TARGET_MAP = {
+  "ASA I": { min: 2, max: 3 },
+  "ASA II": { min: 3, max: 4 },
+  "ASA III": { min: 5, max: 7 },
+  "ASA IV": { min: 7, max: 10 },
+};
+
+function computeStatusLosAsa(statusBedah, tglOperasi, statusAsa, hariRawat) {
+  const sb = (statusBedah || "Non-Operasi").trim();
+  const asa = (statusAsa || "Non-ASA").trim();
+  const target = ASA_TARGET_MAP[asa] || null;
+  const targetLabel = target ? `${target.min}-${target.max} hr` : "-";
+
+  if (sb === "Pre-Op") {
+    let label = "⏳ Pre-Op (Persiapan Bedah)";
+    const opDate = parseDateFlexible(tglOperasi);
+    if (opDate) {
+      const today = getRefDateObj();
+      const diff = Math.round((opDate - today) / 86400000);
+      const disp = toDisplayDate(tglOperasi);
+      if (diff > 0) label = `⏳ Pre-Op (H-${diff} | Rencana: ${disp})`;
+      else if (diff === 0) label = `⏳ Pre-Op (Hari-H | ${disp})`;
+      else label = `⏳ Pre-Op (Lewat Jadwal ${Math.abs(diff)} hr)`;
+    }
+    return { code: "PREOP", label, cls: "status-amber", isOverstay: false, targetLabel, postOpDays: 0 };
+  }
+
+  if (sb === "Post-Op") {
+    const h = parseDateFlexible(tglOperasi) ? calcHariRawat(tglOperasi) : (Number(hariRawat) || 1);
+    if (!target) {
+      return {
+        code: "POSTOP",
+        label: `Post-Op (Hari ke-${h} | Pilih ASA)`,
+        cls: "status-empty",
+        isOverstay: false,
+        targetLabel,
+        postOpDays: h,
+      };
+    }
+    if (h > target.max) {
+      return {
+        code: "MERAH",
+        label: `MERAH (Overstay ASA +${h - target.max} hr | Hari ke-${h})`,
+        cls: "status-red",
+        isOverstay: true,
+        targetLabel,
+        postOpDays: h,
+      };
+    }
+    if (h > target.min) {
+      return {
+        code: "KUNING",
+        label: `KUNING (Batas ASA ${target.min}-${target.max} hr | Hari ke-${h})`,
+        cls: "status-amber",
+        isOverstay: false,
+        targetLabel,
+        postOpDays: h,
+      };
+    }
+    return {
+      code: "HIJAU",
+      label: `HIJAU (Aman ASA, sisa ${target.max - h} hr | Hari ke-${h})`,
+      cls: "status-green",
+      isOverstay: false,
+      targetLabel,
+      postOpDays: h,
+    };
+  }
+
+  return { code: "NON", label: "-", cls: "status-empty", isOverstay: false, targetLabel, postOpDays: 0 };
+}
+
 function isBedActive(p) {
   return Boolean(p.nama && !p.nama.includes("[Bed Kosong]"));
 }
@@ -149,15 +221,30 @@ function normalizePatients() {
   if (!state.data || !state.data.patients) return;
   state.data.patients = state.data.patients.map((p) => {
     if (!isBedActive(p)) {
-      return { ...p, hariRawat: 0, statusInfo: computeStatusLos(0, 0) };
+      return {
+        ...p,
+        hariRawat: 0,
+        statusBedah: p.statusBedah || "Non-Operasi",
+        tglOperasi: p.tglOperasi || "",
+        statusAsa: p.statusAsa || "Non-ASA",
+        statusInfo: computeStatusLos(0, 0),
+        statusLosAsaInfo: computeStatusLosAsa("Non-Operasi", "", "Non-ASA", 0),
+      };
     }
     const hari = p.tglMasuk ? calcHariRawat(p.tglMasuk) : p.hariRawat;
     const target = Number(p.targetSl) || 5;
+    const statusBedah = p.statusBedah || "Non-Operasi";
+    const tglOperasi = p.tglOperasi || "";
+    const statusAsa = p.statusAsa || "Non-ASA";
     return {
       ...p,
       hariRawat: hari,
       targetSl: target,
+      statusBedah,
+      tglOperasi,
+      statusAsa,
       statusInfo: computeStatusLos(hari, target),
+      statusLosAsaInfo: computeStatusLosAsa(statusBedah, tglOperasi, statusAsa, hari),
     };
   });
 }
@@ -187,6 +274,7 @@ async function syncFromSheet(quiet = false) {
       patients: json.patients || state.data.patients,
       master: json.master || state.data.master,
       ttv: json.ttv || state.data.ttv,
+      praKoding: json.praKoding || state.data.praKoding || [],
     };
     normalizePatients();
     localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(state.data));
@@ -237,6 +325,7 @@ function renderAll() {
   renderBedGrid();
   renderTtvTable();
   renderHandover();
+  renderBedahRekap();
   renderMaster();
 }
 
@@ -391,6 +480,12 @@ function renderDisplayTable() {
         <td>
           <div class="diag-text">${escHtml(p.diagnosis || "-")}</div>
           ${p.kategoriSl ? `<span class="sl-tag">${escHtml(p.kategoriSl)}</span>` : ""}
+          ${(p.statusBedah && p.statusBedah !== "Non-Operasi") || (p.statusAsa && p.statusAsa !== "Non-ASA")
+            ? `<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
+                ${p.statusBedah && p.statusBedah !== "Non-Operasi" ? `<span class="sl-tag" style="background:#fff7ed;color:#c2410c;border-color:#fed7aa">${escHtml(p.statusBedah)}</span>` : ""}
+                ${p.statusAsa && p.statusAsa !== "Non-ASA" ? `<span class="sl-tag" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe">${escHtml(p.statusAsa)}</span>` : ""}
+              </div>`
+            : ""}
         </td>
         <td>
           <div class="dpjp-list">
@@ -840,6 +935,191 @@ window.saveOperan = function (bedCode, value) {
 const ICON_EDIT = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
 const ICON_TRASH = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`;
 
+function renderBedahRekap() {
+  const active = state.data.patients.filter(isBedActive);
+  const preOpPatients = active.filter((p) => p.statusBedah === "Pre-Op");
+  const postOpPatients = active.filter((p) => p.statusBedah === "Post-Op");
+  const asaGroups = ["ASA I", "ASA II", "ASA III", "ASA IV"];
+  const hasAsa = (p) => asaGroups.includes(p.statusAsa);
+  const bedahTotal = active.filter((p) => p.statusBedah === "Pre-Op" || p.statusBedah === "Post-Op" || hasAsa(p));
+
+  const praList = state.data.praKoding || [];
+  const findPra = (p) =>
+    praList.find((x) => x.bed && x.bed === p.bed) ||
+    praList.find((x) => x.nama && p.nama && x.nama.toLowerCase().trim() === p.nama.toLowerCase().trim()) ||
+    { statusPraKoding: "Belum Pra Koding", keterangan: "" };
+
+  const praOkCount = preOpPatients.filter((p) => findPra(p).statusPraKoding === "Sudah Pra Koding").length;
+  const overstayAsaCount = postOpPatients.filter((p) => p.statusLosAsaInfo && p.statusLosAsaInfo.isOverstay).length;
+
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(val);
+  };
+  setTxt("bedahKpiTotal", bedahTotal.length);
+  setTxt("bedahKpiPreOp", preOpPatients.length);
+  setTxt("bedahKpiPraKodingOk", praOkCount);
+  setTxt("bedahKpiPostOp", postOpPatients.length);
+  setTxt("bedahKpiOverstayAsa", overstayAsaCount);
+  setTxt("preOpSummaryBadge", `${preOpPatients.length} pasien`);
+  setTxt("postOpSummaryBadge", `${postOpPatients.length} pasien`);
+
+  // Section 1: Pre-Op & Pra-Koding
+  const praStatuses = ["Belum Pra Koding", "Proses Verifikasi", "Sudah Pra Koding", "Pending Dokumen"];
+  const praCountsEl = document.getElementById("praKodingCounts");
+  if (praCountsEl) {
+    praCountsEl.innerHTML = praStatuses
+      .map((st) => {
+        const cnt = preOpPatients.filter((p) => (findPra(p).statusPraKoding || "Belum Pra Koding") === st).length;
+        const cls = st === "Sudah Pra Koding" ? "status-green" : st === "Proses Verifikasi" ? "status-amber" : st === "Pending Dokumen" ? "status-red" : "status-empty";
+        return `<span class="status-pill ${cls}">${escHtml(st)}: <strong>${cnt}</strong></span>`;
+      })
+      .join("");
+  }
+
+  const preBody = document.getElementById("preOpTableBody");
+  if (preBody) {
+    if (!preOpPatients.length) {
+      preBody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--p-muted)">Belum ada pasien berstatus Pre-Op.</td></tr>`;
+    } else {
+      preBody.innerHTML = preOpPatients
+        .map((p) => {
+          const pra = findPra(p);
+          const curStatus = pra.statusPraKoding || "Belum Pra Koding";
+          const curKet = pra.keterangan || "";
+          return `
+            <tr>
+              <td><span class="bed-chip">${escHtml(p.bed)}</span></td>
+              <td>
+                <div class="patient-name">${escHtml(p.nama)}</div>
+                <div class="patient-ids">RM: ${escHtml(p.noRm || "-")}</div>
+              </td>
+              <td><div class="diag-text">${escHtml(p.diagnosis || "-")}</div></td>
+              <td>${escHtml(p.dpjp1 || "-")}</td>
+              <td class="num">${escHtml(p.tglOperasi || "-")}</td>
+              <td><span class="sl-tag">${escHtml(p.statusAsa || "Non-ASA")}</span></td>
+              <td>
+                <select class="inline-select" aria-label="Status Pra Koding ${escHtml(p.nama)}" onchange="savePraKoding('${escHtml(p.bed)}', '${escHtml(p.nama)}', 'status', this.value)">
+                  ${praStatuses.map((opt) => `<option value="${opt}" ${curStatus === opt ? "selected" : ""}>${opt}</option>`).join("")}
+                </select>
+              </td>
+              <td>
+                <input type="text" class="inline-select" style="min-width:140px" value="${escHtml(curKet)}" placeholder="Catatan pra koding..." onchange="savePraKoding('${escHtml(p.bed)}', '${escHtml(p.nama)}', 'ket', this.value)" />
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+  }
+
+  // Section 2: Post-Op & Status LOS ASA
+  const postCountsEl = document.getElementById("postOpAsaCounts");
+  if (postCountsEl) {
+    postCountsEl.innerHTML = asaGroups
+      .map((asa) => {
+        const cnt = postOpPatients.filter((p) => p.statusAsa === asa).length;
+        const t = ASA_TARGET_MAP[asa];
+        return `<span class="status-pill status-empty">${asa} (${t.min}-${t.max} hr): <strong>${cnt}</strong></span>`;
+      })
+      .join("");
+  }
+
+  const postBody = document.getElementById("postOpTableBody");
+  if (postBody) {
+    if (!postOpPatients.length) {
+      postBody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--p-muted)">Belum ada pasien berstatus Post-Op.</td></tr>`;
+    } else {
+      postBody.innerHTML = postOpPatients
+        .map((p) => {
+          const info = p.statusLosAsaInfo || computeStatusLosAsa(p.statusBedah, p.tglOperasi, p.statusAsa, p.hariRawat);
+          return `
+            <tr>
+              <td><span class="bed-chip">${escHtml(p.bed)}</span></td>
+              <td>
+                <div class="patient-name">${escHtml(p.nama)}</div>
+                <div class="patient-ids">RM: ${escHtml(p.noRm || "-")}</div>
+              </td>
+              <td><div class="diag-text">${escHtml(p.diagnosis || "-")}</div></td>
+              <td>${escHtml(p.dpjp1 || "-")}</td>
+              <td class="num">${escHtml(p.tglOperasi || "-")}</td>
+              <td><span class="sl-tag">${escHtml(p.statusAsa || "Non-ASA")}</span></td>
+              <td class="num"><span class="days-badge">${info.postOpDays || 0} hr</span></td>
+              <td class="num">${escHtml(info.targetLabel || "-")}</td>
+              <td><span class="status-pill ${info.cls}">${escHtml(info.label)}</span></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+  }
+
+  // Section 3: ASA I - IV Card Grid
+  const asaGrid = document.getElementById("asaGroupGrid");
+  if (asaGrid) {
+    asaGrid.innerHTML = asaGroups
+      .map((asa) => {
+        const list = active.filter((p) => p.statusAsa === asa);
+        const t = ASA_TARGET_MAP[asa];
+        const itemsHtml = list.length
+          ? list
+              .map((p) => {
+                const info = p.statusLosAsaInfo || computeStatusLosAsa(p.statusBedah, p.tglOperasi, p.statusAsa, p.hariRawat);
+                return `
+                  <div class="dpjp-pt-item">
+                    <div class="dpjp-pt-head">
+                      <span class="bed-chip">${escHtml(p.bed)}</span>
+                      <strong>${escHtml(p.nama)}</strong>
+                      <span class="status-pill ${info.cls}" style="margin-left:auto">${escHtml(p.statusBedah || "-")}</span>
+                    </div>
+                    <div class="dpjp-pt-meta">
+                      <span>DPJP: ${escHtml(p.dpjp1 || "-")}</span>
+                      <span>${escHtml(info.label !== "-" ? info.label : `Hari rawat: ${p.hariRawat} hr`)}</span>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div class="muted small-note" style="padding:12px 0">Tidak ada pasien ${asa}.</div>`;
+
+        return `
+          <div class="card dpjp-card">
+            <div class="dpjp-card-head">
+              <div>
+                <h3 style="margin:0;font-size:1rem">${asa}</h3>
+                <div class="muted small-note">Target rawat: ${t.min}–${t.max} hari</div>
+              </div>
+              <span class="count-pill">${list.length} pasien</span>
+            </div>
+            <div class="dpjp-pt-list">${itemsHtml}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+}
+
+window.savePraKoding = async function (bed, nama, field, value) {
+  if (!state.data.praKoding) state.data.praKoding = [];
+  let row = state.data.praKoding.find((x) => x.bed === bed);
+  if (!row) {
+    row = { bed, nama, statusPraKoding: "Belum Pra Koding", keterangan: "" };
+    state.data.praKoding.push(row);
+  }
+  if (field === "status") row.statusPraKoding = value;
+  if (field === "ket") row.keterangan = value;
+
+  renderBedahRekap();
+  await postToSheet({
+    action: "updatePraKoding",
+    bed,
+    nama,
+    statusPraKoding: row.statusPraKoding,
+    keterangan: row.keterangan,
+  });
+  showToast(`Pra Koding bed ${bed} diperbarui`);
+};
+
 function renderMaster() {
   const diags = state.data.master.diagnoses || [];
   const dpjps = state.data.master.dpjps || [];
@@ -855,8 +1135,12 @@ function renderMaster() {
 
   const tplDpjpEl = document.getElementById("tplDpjpInput");
   const tplPerawatEl = document.getElementById("tplPerawatInput");
+  const tplDpjpBedahEl = document.getElementById("tplDpjpBedahInput");
+  const tplPerawatBedahEl = document.getElementById("tplPerawatBedahInput");
   if (tplDpjpEl && state.data.templates) tplDpjpEl.value = state.data.templates.dpjp || "";
   if (tplPerawatEl && state.data.templates) tplPerawatEl.value = state.data.templates.perawat || "";
+  if (tplDpjpBedahEl && state.data.templates) tplDpjpBedahEl.value = state.data.templates.dpjpBedah || "";
+  if (tplPerawatBedahEl && state.data.templates) tplPerawatBedahEl.value = state.data.templates.perawatBedah || "";
 
   const filtDiags = diags
     .map((d, origIdx) => ({ ...d, origIdx }))
@@ -982,6 +1266,9 @@ window.openPatientModal = function (slotIndex) {
   setSelectWithFallback("fDpjp3", p.dpjp3);
   setSelectWithFallback("fPerawatPj", p.perawatPj);
   document.getElementById("fStatusIngatkan").value = p.statusIngatkan || "Belum Perlu";
+  document.getElementById("fStatusBedah").value = p.statusBedah || "Non-Operasi";
+  document.getElementById("fTglOperasi").value = toInputDate(p.tglOperasi);
+  document.getElementById("fStatusAsa").value = p.statusAsa || "Non-ASA";
   document.getElementById("fRencana").value = p.rencana || "";
   document.getElementById("btnClearBed").style.display = isBedActive(p) ? "inline-flex" : "none";
 
@@ -1055,9 +1342,17 @@ window.openWaModal = function (slotIndex) {
   if (!recipients.length) {
     body.innerHTML = `<p class="muted">Belum ada DPJP atau Perawat PJ yang dipilih untuk pasien ini.</p>`;
   } else {
+    const isBedah =
+      p.statusBedah === "Pre-Op" ||
+      p.statusBedah === "Post-Op" ||
+      (p.statusAsa && p.statusAsa !== "Non-ASA");
+    const asaInfo = p.statusLosAsaInfo || computeStatusLosAsa(p.statusBedah, p.tglOperasi, p.statusAsa, p.hariRawat);
+    const dpjpTpl = (isBedah && state.data.templates.dpjpBedah) ? state.data.templates.dpjpBedah : state.data.templates.dpjp;
+    const perawatTpl = (isBedah && state.data.templates.perawatBedah) ? state.data.templates.perawatBedah : state.data.templates.perawat;
+
     body.innerHTML = recipients.map((r) => {
       const msg = r.isNurse
-        ? buildWaMessage(state.data.templates.perawat, {
+        ? buildWaMessage(perawatTpl, {
             "[SALAM]": salam,
             "[PERAWAT]": r.name,
             "[DOKTER]": [p.dpjp1, p.dpjp2, p.dpjp3].filter(Boolean).join(", "),
@@ -1066,8 +1361,13 @@ window.openWaModal = function (slotIndex) {
             "[KAMAR]": p.bed,
             "[DIAGNOSIS]": p.diagnosis,
             "[H]": String(p.hariRawat),
+            "[STATUS_BEDAH]": p.statusBedah || "Non-Operasi",
+            "[TGL_OP]": p.tglOperasi || "-",
+            "[ASA]": p.statusAsa || "Non-ASA",
+            "[TARGET_ASA]": asaInfo.targetLabel || "-",
+            "[STATUS_LOS_ASA]": asaInfo.label || "-",
           })
-        : buildWaMessage(state.data.templates.dpjp, {
+        : buildWaMessage(dpjpTpl, {
             "[SALAM]": salam,
             "[DOKTER]": `${r.name} (${r.role})`,
             "[PASIEN]": pasienFull,
@@ -1076,6 +1376,11 @@ window.openWaModal = function (slotIndex) {
             "[SL]": p.kategoriSl || "SL",
             "[HARI]": String(p.hariRawat),
             "[TARGET]": String(p.targetSl),
+            "[STATUS_BEDAH]": p.statusBedah || "Non-Operasi",
+            "[TGL_OP]": p.tglOperasi || "-",
+            "[ASA]": p.statusAsa || "Non-ASA",
+            "[TARGET_ASA]": asaInfo.targetLabel || "-",
+            "[STATUS_LOS_ASA]": asaInfo.label || "-",
           });
       const waHref = r.wa ? `https://api.whatsapp.com/send?phone=${r.wa}&text=${encodeURIComponent(msg)}` : "";
       return `
@@ -1213,6 +1518,9 @@ document.addEventListener("DOMContentLoaded", () => {
       perawatPj: document.getElementById("fPerawatPj").value.trim(),
       tglMasuk: toDisplayDate(document.getElementById("fTglMasuk").value),
       statusIngatkan: document.getElementById("fStatusIngatkan").value,
+      statusBedah: document.getElementById("fStatusBedah").value,
+      tglOperasi: toDisplayDate(document.getElementById("fTglOperasi").value),
+      statusAsa: document.getElementById("fStatusAsa").value,
       rencana: document.getElementById("fRencana").value.trim(),
     };
 
@@ -1240,6 +1548,9 @@ document.addEventListener("DOMContentLoaded", () => {
     p.perawatPj = "";
     p.tglMasuk = "";
     p.statusIngatkan = "Belum Perlu";
+    p.statusBedah = "Non-Operasi";
+    p.tglOperasi = "";
+    p.statusAsa = "Non-ASA";
     p.rencana = "";
     normalizePatients();
     renderAll();
@@ -1267,8 +1578,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btnSaveTemplates")?.addEventListener("click", async () => {
     const dpjp = document.getElementById("tplDpjpInput").value.trim();
     const perawat = document.getElementById("tplPerawatInput").value.trim();
-    state.data.templates = { dpjp, perawat };
-    await postToSheet({ action: "updateTemplates", dpjp, perawat });
+    const dpjpBedah = document.getElementById("tplDpjpBedahInput").value.trim();
+    const perawatBedah = document.getElementById("tplPerawatBedahInput").value.trim();
+    state.data.templates = { dpjp, perawat, dpjpBedah, perawatBedah };
+    await postToSheet({ action: "updateTemplates", dpjp, perawat, dpjpBedah, perawatBedah });
   });
 
   // Master Search Filters
