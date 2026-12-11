@@ -316,8 +316,11 @@ async function postToSheet(payload) {
     showToast(json.message || "Tersimpan ke Google Sheets.");
     return true;
   } catch (err) {
-    updateSyncBadge(false, "Sync Error");
-    showToast(`Gagal kirim ke Sheets: ${err.message}`);
+    const isOffline = !navigator.onLine || /failed to fetch|networkerror/i.test(err.message || "");
+    updateSyncBadge(false, isOffline ? "Offline · Sync Error" : "Sync Error");
+    showToast(isOffline
+      ? "Koneksi internet terputus — perubahan hanya tersimpan di browser, periksa Wi-Fi lalu sinkronkan."
+      : `Gagal kirim ke Sheets: ${err.message}`);
     return false;
   }
 }

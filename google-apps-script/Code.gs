@@ -23,6 +23,23 @@ function jsonResponse(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function formatDateCell(rawVal, displayVal) {
+  if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
+    return Utilities.formatDate(rawVal, "Asia/Jakarta", "dd-MM-yyyy");
+  }
+  return displayVal || "";
+}
+
+function parseDateValue(str) {
+  const s = String(str || "").trim();
+  if (!s) return "";
+  let m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+  if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return s;
+}
+
 function doGet(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -31,12 +48,15 @@ function doGet(e) {
     const wsTtv = ss.getSheetByName(SHEET_TTV);
 
     // 1. Read 40 beds (each bed = 3 rows, starting row 7 -> rows 7..126)
-    const displayVals = wsDisplay.getRange("A7:U126").getDisplayValues();
+    const displayRange = wsDisplay.getRange("A7:U126");
+    const displayVals = displayRange.getDisplayValues();
+    const rawVals = displayRange.getValues();
     const patients = [];
     for (let i = 0; i < 40; i++) {
       const r0 = displayVals[i * 3] || [];
       const r1 = displayVals[i * 3 + 1] || [];
       const r2 = displayVals[i * 3 + 2] || [];
+      const raw0 = rawVals[i * 3] || [];
       patients.push({
         slotIndex: i,
         baseRow: 7 + i * 3,
@@ -50,14 +70,14 @@ function doGet(e) {
         dpjp2: r1[5] || "",
         dpjp3: r2[5] || "",
         perawatPj: r0[6] || "",
-        tglMasuk: r0[7] || "",
+        tglMasuk: formatDateCell(raw0[7], r0[7]),
         hariRawat: Number(r0[8]) || 0,
         targetSl: Number(r0[9]) || 0,
         statusLos: r0[10] || "",
         statusIngatkan: r0[11] || "",
         rencana: r0[16] || "",
         statusBedah: r0[17] || "Non-Operasi",
-        tglOperasi: r0[18] || "",
+        tglOperasi: formatDateCell(raw0[18], r0[18]),
         statusAsa: r0[19] || "Non-ASA",
         statusLosAsa: r0[20] || ""
       });
@@ -154,8 +174,10 @@ function doPost(e) {
       wsDisplay.getRange(r + 2, 6).setValue(p.dpjp3 || "");
       wsDisplay.getRange(r, 7).setValue(p.perawatPj || "");
       if (p.tglMasuk) {
-        // Expect dd-mm-yyyy or yyyy-mm-dd
-        wsDisplay.getRange(r, 8).setValue(p.tglMasuk);
+        const dtMasuk = parseDateValue(p.tglMasuk);
+        const cMasuk = wsDisplay.getRange(r, 8);
+        cMasuk.setValue(dtMasuk);
+        if (dtMasuk instanceof Date) cMasuk.setNumberFormat("dd-MM-yyyy");
       }
       if (p.targetSl !== undefined && p.targetSl !== "") {
         wsDisplay.getRange(r, 10).setValue(Number(p.targetSl));
@@ -163,7 +185,14 @@ function doPost(e) {
       wsDisplay.getRange(r, 12).setValue(p.statusIngatkan || "Belum Perlu");
       wsDisplay.getRange(r, 17).setValue(p.rencana || "");
       wsDisplay.getRange(r, 18).setValue(p.statusBedah || "Non-Operasi");
-      wsDisplay.getRange(r, 19).setValue(p.tglOperasi || "");
+      if (p.tglOperasi) {
+        const dtOp = parseDateValue(p.tglOperasi);
+        const cOp = wsDisplay.getRange(r, 19);
+        cOp.setValue(dtOp);
+        if (dtOp instanceof Date) cOp.setNumberFormat("dd/MM/yyyy");
+      } else {
+        wsDisplay.getRange(r, 19).setValue("");
+      }
       wsDisplay.getRange(r, 20).setValue(p.statusAsa || "Non-ASA");
 
       SpreadsheetApp.flush();
