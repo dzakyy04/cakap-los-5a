@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=60">
+  <link rel="stylesheet" href="styles.css?v=64">
   <style id="printPageStyle">@media print { @page { size: A4 portrait; margin: 6mm; } }</style>
 </head>
 <body>
@@ -559,15 +559,30 @@
           </div>
           <div class="field span-2">
             <label for="fDpjp1">DPJP 1 (Utama)</label>
-            <select id="fDpjp1"></select>
+            <div class="combo-wrap" data-combo="dpjp">
+              <input type="text" id="fDpjp1" autocomplete="off" placeholder="Ketik nama / pilih DPJP Utama...">
+              <button type="button" class="combo-clear" data-clear="fDpjp1" title="Hapus" aria-label="Hapus">&times;</button>
+              <button type="button" class="combo-toggle" data-toggle="fDpjp1" title="Daftar DPJP" aria-label="Daftar DPJP">&#9662;</button>
+              <div class="combo-menu" id="fDpjp1Menu" role="listbox"></div>
+            </div>
           </div>
           <div class="field">
             <label for="fDpjp2">DPJP 2 (Rawat Bersama)</label>
-            <select id="fDpjp2"></select>
+            <div class="combo-wrap" data-combo="dpjp">
+              <input type="text" id="fDpjp2" autocomplete="off" placeholder="Ketik nama / pilih DPJP 2 (opsional)...">
+              <button type="button" class="combo-clear" data-clear="fDpjp2" title="Hapus" aria-label="Hapus">&times;</button>
+              <button type="button" class="combo-toggle" data-toggle="fDpjp2" title="Daftar DPJP" aria-label="Daftar DPJP">&#9662;</button>
+              <div class="combo-menu" id="fDpjp2Menu" role="listbox"></div>
+            </div>
           </div>
           <div class="field">
             <label for="fDpjp3">DPJP 3 (Rawat Bersama)</label>
-            <select id="fDpjp3"></select>
+            <div class="combo-wrap" data-combo="dpjp">
+              <input type="text" id="fDpjp3" autocomplete="off" placeholder="Ketik nama / pilih DPJP 3 (opsional)...">
+              <button type="button" class="combo-clear" data-clear="fDpjp3" title="Hapus" aria-label="Hapus">&times;</button>
+              <button type="button" class="combo-toggle" data-toggle="fDpjp3" title="Daftar DPJP" aria-label="Daftar DPJP">&#9662;</button>
+              <div class="combo-menu" id="fDpjp3Menu" role="listbox"></div>
+            </div>
           </div>
           <div class="field">
             <label for="fPerawatPj">Perawat Penanggung Jawab</label>
@@ -710,6 +725,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=63"></script>
+  <script src="app.js?v=65"></script>
 </body>
 </html>

@@ -262,32 +262,38 @@ async function syncFromSheet(quiet = false) {
     if (!quiet) showToast("Masukkan URL Google Apps Script di tab Master & Sync.");
     return;
   }
-  try {
-    state.syncing = true;
-    updateSyncBadge(true, "Menyinkronkan...");
-    const res = await fetch(state.gasUrl);
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || "Gagal membaca spreadsheet");
-    state.data = {
-      ...state.data,
-      templates: json.templates || state.data.templates,
-      patients: json.patients || state.data.patients,
-      master: json.master || state.data.master,
-      ttv: json.ttv || state.data.ttv,
-      praKoding: json.praKoding || state.data.praKoding || [],
-    };
-    normalizePatients();
-    localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(state.data));
-    renderAll();
-    const jam = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" }).format(new Date());
-    updateSyncBadge(true, `Tersinkron · ${jam} WIB`);
-    if (!quiet) showToast("Data berhasil disinkronkan dari Google Sheets.");
-  } catch (err) {
-    updateSyncBadge(false, "Gagal Sinkron");
-    if (!quiet) showToast(`Gagal sinkron: ${err.message}`);
-  } finally {
-    state.syncing = false;
-  }
+  if (state._syncPromise) return state._syncPromise;
+  state._syncPromise = (async () => {
+    try {
+      state.syncing = true;
+      updateSyncBadge(true, "Menyinkronkan...");
+      const sep = state.gasUrl.includes("?") ? "&" : "?";
+      const res = await fetch(`${state.gasUrl}${sep}_ts=${Date.now()}`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Gagal membaca spreadsheet");
+      state.data = {
+        ...state.data,
+        templates: json.templates || state.data.templates,
+        patients: json.patients || state.data.patients,
+        master: json.master || state.data.master,
+        ttv: json.ttv || state.data.ttv,
+        praKoding: json.praKoding || state.data.praKoding || [],
+      };
+      normalizePatients();
+      localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(state.data));
+      renderAll();
+      const jam = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" }).format(new Date());
+      updateSyncBadge(true, `Tersinkron · ${jam} WIB`);
+      if (!quiet) showToast("Data berhasil disinkronkan dari Google Sheets.");
+    } catch (err) {
+      updateSyncBadge(false, "Gagal Sinkron");
+      if (!quiet) showToast(`Gagal sinkron: ${err.message}`);
+    } finally {
+      state.syncing = false;
+      state._syncPromise = null;
+    }
+  })();
+  return state._syncPromise;
 }
 
 async function postToSheet(payload) {
@@ -361,14 +367,6 @@ function populateFilterDropdowns() {
         .map((d) => `<option value="${escHtml(d.name)}">${escHtml(d.name)} (SL ${d.sl} hr)</option>`)
         .join("");
   }
-
-  const dpjpOpts = (state.data.master.dpjps || [])
-    .map((d) => `<option value="${escHtml(d.name)}">${escHtml(d.name)}</option>`)
-    .join("");
-  ["fDpjp1", "fDpjp2", "fDpjp3"].forEach((id, i) => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = `<option value="">${i === 0 ? "-- Pilih DPJP Utama --" : "-- Tidak Ada / Opsional --"}</option>${dpjpOpts}`;
-  });
 
   const nurseOpts = (state.data.master.nurses || [])
     .map((n) => `<option value="${escHtml(n.name)}">${escHtml(n.name)}</option>`)
@@ -786,6 +784,16 @@ function renderTtvTable() {
   renderPagination("ttvPagination", rows.length, state.pages.ttv, renderTtvTable);
 }
 
+function resolveOperanVal(operanMap, bedCode, patient, active) {
+  if (!active) return "";
+  const entry = operanMap[bedCode];
+  if (entry && typeof entry === "object") {
+    return entry.nama === patient.nama ? (entry.text ?? "") : (patient.rencana || "");
+  }
+  if (typeof entry === "string" && entry.trim()) return entry;
+  return patient.rencana || "";
+}
+
 function renderHandover() {
   const container = document.getElementById("handoverRoomsContainer");
   if (!container) return;
@@ -818,7 +826,7 @@ function renderHandover() {
 
       const dpjpCombined = active ? [p.dpjp1, p.dpjp2, p.dpjp3].map((d) => d.trim()).filter(Boolean).join(" + ") : "";
       const mrsLabel = active ? (p.kategoriSl ? p.kategoriSl.split("(")[0].trim() : "SL 1") : "-";
-      const operanVal = operanMap[bedCodeDot] !== undefined ? operanMap[bedCodeDot] : (active ? p.rencana || "" : "");
+      const operanVal = resolveOperanVal(operanMap, bedCodeDot, p, active);
 
       rows.push(`
         <tr>
@@ -879,7 +887,7 @@ function renderHandover() {
         const active = p && isBedActive(p);
         const dpjpCombined = active ? [p.dpjp1, p.dpjp2, p.dpjp3].map((d) => d.trim()).filter(Boolean).join(" + ") : "";
         const mrsLabel = active ? (p.kategoriSl ? p.kategoriSl.split("(")[0].trim() : "SL 1") : "";
-        const operanVal = operanMap[bedCodeDot] !== undefined ? operanMap[bedCodeDot] : (active ? p.rencana || "" : "");
+        const operanVal = resolveOperanVal(operanMap, bedCodeDot, p, active);
 
         pRows.push(`
           <tr>
@@ -927,7 +935,11 @@ function renderHandover() {
 
 window.saveOperan = function (bedCode, value) {
   const operanMap = JSON.parse(localStorage.getItem("cakap_los_operan") || "{}");
-  operanMap[bedCode] = value;
+  const p = state.data.patients.find((x) => {
+    const b = (x.bed || "").trim();
+    return b === bedCode || b === bedCode.replace(".", ",") || b === bedCode.replace(".", "");
+  });
+  operanMap[bedCode] = { nama: p?.nama || "", text: value };
   localStorage.setItem("cakap_los_operan", JSON.stringify(operanMap));
   showToast(`Operan Bed ${bedCode} tersimpan.`);
 };
@@ -1300,9 +1312,18 @@ window.openPatientModal = function (slotIndex) {
     el.value = clean;
   }
 
-  setSelectWithFallback("fDpjp1", p.dpjp1);
-  setSelectWithFallback("fDpjp2", p.dpjp2);
-  setSelectWithFallback("fDpjp3", p.dpjp3);
+  const setComboValue = (id, val) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const clean = (val || "").trim();
+    el.value = clean;
+    el.closest(".combo-wrap")?.classList.toggle("has-value", Boolean(clean));
+    document.getElementById(`${id}Menu`)?.classList.remove("is-open");
+  };
+
+  setComboValue("fDpjp1", p.dpjp1);
+  setComboValue("fDpjp2", p.dpjp2);
+  setComboValue("fDpjp3", p.dpjp3);
   setSelectWithFallback("fPerawatPj", p.perawatPj);
   document.getElementById("fStatusIngatkan").value = p.statusIngatkan || "Belum Perlu";
   document.getElementById("fStatusBedah").value = p.statusBedah || "Non-Operasi";
@@ -1447,8 +1468,117 @@ window.saveTtvRow = async function (idx) {
   await postToSheet({ action: "updateTtv", rowNum: row.rowNum, shift: state.ttvShift, data });
 };
 
+function initDpjpCombos() {
+  const ids = ["fDpjp1", "fDpjp2", "fDpjp3"];
+  const closeAll = (exceptId) => {
+    ids.forEach((id) => {
+      if (id !== exceptId) document.getElementById(`${id}Menu`)?.classList.remove("is-open");
+    });
+  };
+
+  ids.forEach((id) => {
+    const input = document.getElementById(id);
+    const menu = document.getElementById(`${id}Menu`);
+    const wrap = input?.closest(".combo-wrap");
+    if (!input || !menu || !wrap) return;
+
+    let activeIdx = -1;
+
+    const renderList = (showAll = false) => {
+      const q = showAll ? "" : input.value.trim().toLowerCase();
+      const docs = (state.data?.master?.dpjps || []).map((d) => d.name).filter(Boolean);
+      const filtered = q ? docs.filter((name) => name.toLowerCase().includes(q)) : docs;
+      activeIdx = -1;
+
+      if (!filtered.length) {
+        menu.innerHTML = `<div class="combo-empty">Tidak ada di Master — nama ketikan manual tetap tersimpan.</div>`;
+      } else {
+        menu.innerHTML = filtered
+          .map((name) => `<button type="button" class="combo-item" role="option" data-val="${escHtml(name)}">${escHtml(name)}</button>`)
+          .join("");
+      }
+      menu.classList.add("is-open");
+    };
+
+    const pick = (val) => {
+      input.value = val;
+      wrap.classList.toggle("has-value", Boolean(val.trim()));
+      menu.classList.remove("is-open");
+    };
+
+    input.addEventListener("focus", () => {
+      closeAll(id);
+      renderList(!input.value.trim());
+    });
+
+    input.addEventListener("input", () => {
+      wrap.classList.toggle("has-value", Boolean(input.value.trim()));
+      renderList(false);
+    });
+
+    input.addEventListener("keydown", (e) => {
+      const items = Array.from(menu.querySelectorAll(".combo-item"));
+      if (e.key === "Escape") {
+        menu.classList.remove("is-open");
+        return;
+      }
+      if (!items.length) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (!menu.classList.contains("is-open")) renderList(false);
+        activeIdx = Math.min(items.length - 1, activeIdx + 1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        activeIdx = Math.max(0, activeIdx - 1);
+      } else if (e.key === "Enter" && menu.classList.contains("is-open") && activeIdx >= 0) {
+        e.preventDefault();
+        pick(items[activeIdx].dataset.val || "");
+        return;
+      } else {
+        return;
+      }
+      items.forEach((el, idx) => el.classList.toggle("is-active", idx === activeIdx));
+      items[activeIdx]?.scrollIntoView({ block: "nearest" });
+    });
+
+    menu.addEventListener("mousedown", (e) => {
+      const btn = e.target.closest(".combo-item");
+      if (!btn) return;
+      e.preventDefault();
+      pick(btn.dataset.val || "");
+    });
+
+    wrap.querySelector(`[data-toggle="${id}"]`)?.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      const wasOpen = menu.classList.contains("is-open");
+      closeAll(id);
+      if (wasOpen) {
+        menu.classList.remove("is-open");
+      } else {
+        renderList(true);
+        input.focus();
+      }
+    });
+
+    wrap.querySelector(`[data-clear="${id}"]`)?.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      pick("");
+      renderList(true);
+      input.focus();
+    });
+  });
+
+  document.addEventListener("mousedown", (e) => {
+    if (!e.target.closest(".combo-wrap")) closeAll(null);
+  });
+  document.addEventListener("focusin", (e) => {
+    if (!e.target.closest(".combo-wrap")) closeAll(null);
+  });
+}
+
 // ===== Event Listeners =====
 document.addEventListener("DOMContentLoaded", () => {
+  initDpjpCombos();
   // Default Tgl Pantau = hari ini (WIB)
   const wib = getWibNow();
   const todayStr = `${wib.getFullYear()}-${String(wib.getMonth() + 1).padStart(2, "0")}-${String(wib.getDate()).padStart(2, "0")}`;
@@ -1708,7 +1838,21 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btnCloseGuideModal")?.addEventListener("click", () => document.getElementById("guideModal").close());
   document.getElementById("btnOkGuideModal")?.addEventListener("click", () => document.getElementById("guideModal").close());
 
-  function triggerHandoverPrint() {
+  async function triggerHandoverPrint() {
+    const btn = document.getElementById("btnPrintHandover");
+    const origHtml = btn ? btn.innerHTML : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Menyinkronkan...";
+    }
+    try {
+      if (state.gasUrl) await syncFromSheet(true);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
     renderHandover();
 
     const printEl = document.getElementById("printHandoverSheet");
@@ -1744,7 +1888,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("btnPrintHandover")?.addEventListener("click", triggerHandoverPrint);
 
-  function triggerTtvPrint() {
+  async function triggerTtvPrint() {
+    const btn = document.getElementById("btnPrintTtv");
+    const origHtml = btn ? btn.innerHTML : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Menyinkronkan...";
+    }
+    try {
+      if (state.gasUrl) await syncFromSheet(true);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
     const printEl = document.getElementById("printTtvSheet");
     const styleEl = document.getElementById("printPageStyle");
     if (!printEl) return;
@@ -1853,7 +2011,7 @@ document.addEventListener("DOMContentLoaded", () => {
           return xb === code || xb === `${k},${b}` || xb === `${k}${b}`;
         });
         if (p && isBedActive(p)) {
-          const op = operanMap[code] || p.rencana || "-";
+          const op = resolveOperanVal(operanMap, code, p, true) || "-";
           lines.push(`*${code}* ${p.nama} (${p.noRm || "-"}) | Hari ke-${p.hariRawat} | ${p.dpjp1} | Operan: ${op}`);
         }
       }

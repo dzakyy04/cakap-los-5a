@@ -1309,3 +1309,88 @@ input:focus, select:focus, textarea:focus {
   .kpi-card { padding: 12px 14px; }
   .kpi-value { font-size: 24px; }
 }
+
+/* Searchable DPJP Combobox */
+.combo-wrap {
+  position: relative;
+  width: 100%;
+}
+.combo-wrap input {
+  padding-right: 54px;
+}
+.combo-clear,
+.combo-toggle {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--p-muted);
+  cursor: pointer;
+  width: 24px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1;
+}
+.combo-clear {
+  right: 28px;
+  display: none;
+  font-size: 16px;
+}
+.combo-wrap.has-value .combo-clear {
+  display: inline-grid;
+}
+.combo-toggle {
+  right: 4px;
+}
+.combo-clear:hover,
+.combo-toggle:hover {
+  background: var(--p-surface);
+  color: var(--p-ink);
+}
+.combo-menu {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 210px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid var(--p-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 28px rgba(15, 41, 46, 0.16);
+  z-index: 60;
+}
+.combo-menu.is-open {
+  display: block;
+}
+.combo-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--p-text);
+  cursor: pointer;
+}
+.combo-item:last-child {
+  border-bottom: none;
+}
+.combo-item:hover,
+.combo-item.is-active {
+  background: #eff6ff;
+  color: var(--p-ink);
+}
+.combo-empty {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--p-muted);
+}
